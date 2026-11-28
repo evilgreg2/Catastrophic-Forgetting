@@ -348,9 +348,12 @@ class Graph3D(QWidget):
         steps = event.angleDelta().y() / 120
         self.autoFit = False
         f = zoomStep ** steps
-        # camera slides along the line under the cursor, not straight ahead
-        start, aim = self.mouseRay(event.position())
-        aim.normalize()
+        # zooming in slides along the line under the cursor, zooming out just backs straight up
+        if steps > 0:
+            start, aim = self.mouseRay(event.position())
+            aim.normalize()
+        else:
+            aim = self.viewDir()
         cam = self.cam.getPos()
         self.tx, self.ty, self.tz = cam + aim * self.dist * (1 - f) + self.viewDir() * self.dist * f
         self.dist *= f
