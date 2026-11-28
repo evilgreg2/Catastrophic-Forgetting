@@ -23,6 +23,8 @@ haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
 popGrow = 1.5
+auraSize = 3
+auraStrength = 3
 driftSize = 5
 driftSpeed = 1.6
 hoverName = None
@@ -38,6 +40,7 @@ nodeFades = {}
 waiting = set()
 appearAnims = {}
 popAnims = {}
+auraAnims = {}
 selected = None
 targetConfidence = {}
 
@@ -364,7 +367,7 @@ def clearGraph():
     hoverAnims.clear()
     hoverScale.clear()
     hoverName = None
-    for group in (appearAnims, popAnims):
+    for group in (appearAnims, popAnims, auraAnims):
         for a in group.values():
             a.stop()
             a.deleteLater()
@@ -495,6 +498,28 @@ def popNode(name):
     anim.valueChanged.connect(lambda v: sizeBall(name, v))
     anim.finished.connect(lambda: popAnims.pop(name).deleteLater())
     popAnims[name] = anim
+    anim.start()
+
+
+# glow that spreads out from a node and fades away
+def auraNode(name):
+    aura = glows[name].copyTo(balls[name])
+
+    def spread(t):
+        aura.setScale(1 + (auraSize - 1) * t)
+        aura.setAlphaScale(auraStrength * (1 - t))
+
+    def done():
+        aura.removeNode()
+        auraAnims.pop(name).deleteLater()
+
+    anim = QVariantAnimation(view3d)
+    anim.setDuration(700)
+    anim.setStartValue(0.0)
+    anim.setEndValue(1.0)
+    anim.valueChanged.connect(spread)
+    anim.finished.connect(done)
+    auraAnims[name] = anim
     anim.start()
 
 
