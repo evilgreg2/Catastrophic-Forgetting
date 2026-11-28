@@ -473,7 +473,7 @@ def drawNextLine():
     animation.start()
 
 
-# new nodes fade in instead of popping in
+# new nodes fade in, pop and give off a glow
 def appear(name):
     ball = balls[name]
     ball.setAlphaScale(0)
@@ -486,6 +486,8 @@ def appear(name):
     anim.finished.connect(lambda: appearAnims.pop(name).deleteLater())
     appearAnims[name] = anim
     anim.start()
+    popNode(name)
+    auraNode(name)
 
 
 # quick pop, the dot grows a bit and settles back
