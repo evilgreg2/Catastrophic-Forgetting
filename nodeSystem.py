@@ -22,6 +22,7 @@ onSelect = None
 haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
+popGrow = 1.5
 driftSize = 5
 driftSpeed = 1.6
 hoverName = None
@@ -36,6 +37,7 @@ shownConfidence = {}
 nodeFades = {}
 waiting = set()
 appearAnims = {}
+popAnims = {}
 selected = None
 targetConfidence = {}
 
@@ -362,10 +364,11 @@ def clearGraph():
     hoverAnims.clear()
     hoverScale.clear()
     hoverName = None
-    for a in appearAnims.values():
-        a.stop()
-        a.deleteLater()
-    appearAnims.clear()
+    for group in (appearAnims, popAnims):
+        for a in group.values():
+            a.stop()
+            a.deleteLater()
+        group.clear()
     nodeFades.clear()
     waiting.clear()
     connectionAnimations.clear()
@@ -479,6 +482,19 @@ def appear(name):
     anim.valueChanged.connect(ball.setAlphaScale)
     anim.finished.connect(lambda: appearAnims.pop(name).deleteLater())
     appearAnims[name] = anim
+    anim.start()
+
+
+# quick pop, the dot grows a bit and settles back
+def popNode(name):
+    anim = QVariantAnimation(view3d)
+    anim.setDuration(300)
+    anim.setStartValue(1.0)
+    anim.setKeyValueAt(0.4, popGrow)
+    anim.setEndValue(1.0)
+    anim.valueChanged.connect(lambda v: sizeBall(name, v))
+    anim.finished.connect(lambda: popAnims.pop(name).deleteLater())
+    popAnims[name] = anim
     anim.start()
 
 
