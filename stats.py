@@ -47,3 +47,18 @@ def lessonStats(history):
             "dropped": dropped,
         })
     return stats
+
+
+# one plain paragraph about the latest lesson
+def summaryText(stats):
+    if not stats:
+        return "Run a session to see what the AI learned and forgot."
+    s = stats[-1]
+    text = f"Lesson {s['lesson']}: learned {s['newCount']} new facts and is {s['new']:.0f}% sure of them on average."
+    if s["old"] is None:
+        return text + " There are no older facts to forget yet."
+    text += f" The older facts went from {s['oldBefore']:.0f}% to {s['old']:.0f}% sure."
+    if not s["dropped"]:
+        return text + f" None of them dropped by more than {forgetDrop} points."
+    drop, name = s["dropped"][0]
+    return text + f" {len(s['dropped'])} dropped by more than {forgetDrop} points. The biggest was \"{graph.factInfo[name]['text']}\" which fell {drop:.0f} points."
