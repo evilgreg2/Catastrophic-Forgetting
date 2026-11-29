@@ -22,6 +22,7 @@ onSelect = None
 haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
+animSpeed = 1.0
 popGrow = 1.5
 auraSize = 3
 auraStrength = 3
@@ -239,6 +240,11 @@ def makeGlow():
 # solid dot facing the camera, also covers any line running into the node
 def makeDisc():
     return makeCard("disc", 512, 1.05, lambda d, a, np: (1 / 1.05 - d) * 256 + 0.5)
+
+
+# turns a normal animation time into one for the current speed, 2.0 is twice as fast
+def animTime(ms):
+    return int(ms / animSpeed)
 
 
 def growBall(name, target):
@@ -463,7 +469,7 @@ def connectionLine(pair):
 def drawNextLine():
     pair = connectionQueue[0]
     animation = QVariantAnimation(view3d)
-    animation.setDuration(300)
+    animation.setDuration(animTime(300))
     animation.setEasingCurve(QEasingCurve.InOutCubic)
     animation.setStartValue(0.0)
     animation.setEndValue(1.0)
@@ -479,7 +485,7 @@ def appear(name):
     ball.setAlphaScale(0)
     ball.show()
     anim = QVariantAnimation(view3d)
-    anim.setDuration(200)
+    anim.setDuration(animTime(200))
     anim.setStartValue(0.0)
     anim.setEndValue(1.0)
     anim.valueChanged.connect(ball.setAlphaScale)
@@ -493,7 +499,7 @@ def appear(name):
 # quick pop, the dot grows a bit and settles back
 def popNode(name):
     anim = QVariantAnimation(view3d)
-    anim.setDuration(300)
+    anim.setDuration(animTime(300))
     anim.setStartValue(1.0)
     anim.setKeyValueAt(0.4, popGrow)
     anim.setEndValue(1.0)
@@ -516,7 +522,7 @@ def auraNode(name):
         auraAnims.pop(name).deleteLater()
 
     anim = QVariantAnimation(view3d)
-    anim.setDuration(700)
+    anim.setDuration(animTime(700))
     anim.setStartValue(0.0)
     anim.setEndValue(1.0)
     anim.valueChanged.connect(spread)
