@@ -11,9 +11,10 @@ from PySide6.QtCore import Property, QPointF, Qt, QThread, QTimer, Signal, QProp
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QImage, QPainter, QPen, QRadialGradient
 from PySide6.QtWidgets import (QApplication, QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
                                QMainWindow, QPlainTextEdit, QPushButton, QScrollArea, QSpinBox,
-                               QVBoxLayout, QWidget, QSlider)
+                               QVBoxLayout, QWidget, QSlider, QTabWidget)
 import graph
 import nodeSystem
+import stats
 
 AI = None
 
@@ -80,6 +81,11 @@ QScrollArea#settingsPanel { border: none; }
 
 QWidget#graphArea { background-color: #000000; border: 1px solid #1c1c1c; }
 QPlainTextEdit { background-color: #000000; color: #e6e6e6; border: none; }
+
+QTabWidget::pane { border: 1px solid #1c1c1c; background-color: #000000; top: -1px; }
+QTabBar::tab { background-color: #141414; color: #777777; padding: 6px 18px; border: 1px solid #1c1c1c; border-bottom: none; }
+QTabBar::tab:selected { background-color: #000000; color: #e6e6e6; }
+QTabBar::tab:hover { color: #e6e6e6; }
 
 QPushButton { background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 6px; }
 QPushButton:hover { background-color: #333333; }
@@ -400,7 +406,10 @@ class MainWindow(QMainWindow):
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         nodeSystem.onSelect = self.nodeInfo.setText
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
-        layout.addWidget(self.graphArea, 3)
+        tabs = QTabWidget()
+        tabs.addTab(self.graphArea, "Web")
+        tabs.addTab(stats.makeStatsTab(), "Stats")
+        layout.addWidget(tabs, 3)
 
 
 
