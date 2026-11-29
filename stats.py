@@ -1,7 +1,7 @@
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QVBoxLayout, QWidget
 
 import graph
 
@@ -9,6 +9,7 @@ forgetDrop = 20
 summary = None
 oldLine = None
 newLine = None
+table = None
 
 
 # the page that explains what the AI learned and forgot
@@ -21,7 +22,7 @@ def makeStatsTab():
     layout = QVBoxLayout(tab)
     layout.addWidget(summary)
     layout.addWidget(makeForgettingChart())
-    layout.addStretch()
+    layout.addWidget(makeFactsTable(), 1)
     return tab
 
 
@@ -134,3 +135,17 @@ def updateForgettingChart(stats):
 def showStats(history):
     stats = lessonStats(history)
     updateForgettingChart(stats)
+
+
+# one row per fact, click a column header to sort
+def makeFactsTable():
+    global table
+    table = QTableWidget(0, 6)
+    table.setHorizontalHeaderLabels(["Lesson", "Topic", "Fact", "Now", "Change", "Status"])
+    table.verticalHeader().hide()
+    table.setEditTriggers(QTableWidget.NoEditTriggers)
+    table.setSelectionBehavior(QTableWidget.SelectRows)
+    table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+    table.setSortingEnabled(True)
+    table.sortByColumn(4, Qt.AscendingOrder)
+    return table
