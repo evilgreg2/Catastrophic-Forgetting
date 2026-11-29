@@ -340,6 +340,7 @@ class MainWindow(QMainWindow):
         self.restartButton.clicked.connect(self.restart_training)
         self.runButton.clicked.connect(self.run_session)
         self.historySlider.valueChanged.connect(self.show_history)
+        self.speedSlider.valueChanged.connect(self.show_speed)
         self.progress.connect(self.show_message)
 
         self.restart_training()
@@ -372,6 +373,11 @@ class MainWindow(QMainWindow):
         self.historyLabel = QLabel("History 0/0")
         self.historySlider = QSlider(Qt.Horizontal)
         self.historySlider.setRange(0, 0)
+
+        self.speedLabel = QLabel("Animation Speed 1.0x")
+        self.speedSlider = QSlider(Qt.Horizontal)
+        self.speedSlider.setRange(1, 30)
+        self.speedSlider.setValue(10)
 
         self.nodeInfo = QLabel()
         self.nodeInfo.setWordWrap(True)
@@ -424,6 +430,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.settingsButton)
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
+        layout.addWidget(self.speedLabel)
+        layout.addWidget(self.speedSlider)
         layout.addWidget(self.historyLabel)
         layout.addWidget(self.historySlider)
         layout.addWidget(self.restartButton)
@@ -516,6 +524,10 @@ class MainWindow(QMainWindow):
         if result["lesson"] >= AI.N_LESSONS:
             self.runButton.hide()
             self.show_message("Training has finished. Press Restart Training to go again.")
+
+    # the slider goes in tenths so 10 is normal speed
+    def show_speed(self, value):
+        self.speedLabel.setText(f"Animation Speed {value / 10}x")
 
     # shows the graph from an earlier lesson when you move the slider
     def show_history(self, value):
