@@ -1,7 +1,7 @@
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
 
@@ -137,6 +137,7 @@ def updateForgettingChart(stats):
 def showStats(history):
     stats = lessonStats(history)
     updateForgettingChart(stats)
+    fillFactsTable(history)
 
 
 # one row per fact, click a column header to sort
@@ -162,3 +163,32 @@ def factStatus(now, best):
     if best - now > forgetDrop:
         return "Fading"
     return "Learned"
+
+
+# fills the table with every taught fact from the latest lesson, an empty history clears it
+def fillFactsTable(history):
+    colors = {"Fading": "#9a9a9a", "Forgotten": "#c75d5d", "Weak": "#777777"}
+    table.setSortingEnabled(False)
+    table.setRowCount(0)
+    if len(history) > 1:
+        last = history[-1]["nodes"]
+        before = history[-2]["nodes"]
+        for name, data in last.items():
+            if not data["taught"]:
+                continue
+            best = 0
+            for saved in history:
+                best = max(best, saved["nodes"][name]["confidence"])
+            now = data["confidence"]
+            info = graph.factInfo[name]
+            status = factStatus(now, best)
+            values = [info["lesson"], info["topic"], info["text"], round(now), round(now - before[name]["confidence"]), status]
+            row = table.rowCount()
+            table.insertRow(row)
+            for col, value in enumerate(values):
+                item = QTableWidgetItem()
+                item.setData(Qt.DisplayRole, value)
+                if col == 5 and status in colors:
+                    item.setForeground(QColor(colors[status]))
+                table.setItem(row, col, item)
+    table.setSortingEnabled(True)
