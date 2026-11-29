@@ -525,6 +525,7 @@ class MainWindow(QMainWindow):
         nodeSystem.showNodes()
         nodeSystem.showConnections()
         graph.saveHistory()
+        stats.showStats(graph.history)
 
         self.historySlider.setMaximum(len(graph.history) - 1)
         self.historySlider.setValue(self.historySlider.maximum())
@@ -552,6 +553,7 @@ class MainWindow(QMainWindow):
         self.runButton.show()
         self.log.clear()
         nodeSystem.clearGraph()
+        stats.showStats(graph.history)
         self.graphBuilt = False
         self.historySlider.setMaximum(0)
         self.historySlider.setValue(0)

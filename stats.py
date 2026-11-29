@@ -118,3 +118,19 @@ def makeForgettingChart():
     view.setFrameShape(QChartView.NoFrame)
     view.setMinimumHeight(240)
     return view
+
+
+# puts one point per lesson on the chart, an empty list clears it
+def updateForgettingChart(stats):
+    oldLine.clear()
+    newLine.clear()
+    for s in stats:
+        newLine.append(s["lesson"], s["new"])
+        if s["old"] is not None:
+            oldLine.append(s["lesson"], s["old"])
+
+
+# redraws the whole stats page for the lessons done so far
+def showStats(history):
+    stats = lessonStats(history)
+    updateForgettingChart(stats)
