@@ -19,11 +19,16 @@ def makeStatsTab():
     global summary
     summary = QLabel("Run a session to see what the AI learned and forgot.")
     summary.setWordWrap(True)
+    why = QLabel("Why does it forget? The AI learns by nudging its numbers a little. Every new lesson nudges them to fit the new facts, "
+                 "which can overwrite the numbers that held older facts. That is called catastrophic forgetting.")
+    why.setWordWrap(True)
+    why.setStyleSheet("color: #777777;")
 
     tab = QWidget()
     layout = QVBoxLayout(tab)
     layout.addWidget(summary)
     layout.addWidget(makeForgettingChart())
+    layout.addWidget(why)
     layout.addWidget(makeFactsTable(), 1)
     return tab
 
@@ -138,6 +143,7 @@ def showStats(history):
     stats = lessonStats(history)
     updateForgettingChart(stats)
     fillFactsTable(history)
+    summary.setText(summaryText(stats))
 
 
 # one row per fact, click a column header to sort
