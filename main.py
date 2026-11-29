@@ -525,9 +525,10 @@ class MainWindow(QMainWindow):
             self.runButton.hide()
             self.show_message("Training has finished. Press Restart Training to go again.")
 
-    # the slider goes in tenths so 10 is normal speed
+    # the slider goes in tenths so 10 is normal speed, this updates the label and the animations
     def show_speed(self, value):
         self.speedLabel.setText(f"Animation Speed {value / 10}x")
+        nodeSystem.animSpeed = value / 10
 
     # shows the graph from an earlier lesson when you move the slider
     def show_history(self, value):
