@@ -1,9 +1,14 @@
+from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 import graph
 
 forgetDrop = 20
 summary = None
+oldLine = None
+newLine = None
 
 
 # the page that explains what the AI learned and forgot
@@ -15,6 +20,7 @@ def makeStatsTab():
     tab = QWidget()
     layout = QVBoxLayout(tab)
     layout.addWidget(summary)
+    layout.addWidget(makeForgettingChart())
     layout.addStretch()
     return tab
 
@@ -62,3 +68,53 @@ def summaryText(stats):
         return text + f" None of them dropped by more than {forgetDrop} points."
     drop, name = s["dropped"][0]
     return text + f" {len(s['dropped'])} dropped by more than {forgetDrop} points. The biggest was \"{graph.factInfo[name]['text']}\" which fell {drop:.0f} points."
+
+
+# line chart of how sure the AI is of old and new facts after each lesson
+def makeForgettingChart():
+    global oldLine, newLine
+    import AI
+    oldLine = QLineSeries()
+    oldLine.setName("Older facts")
+    oldLine.setPen(QPen(QColor("#e6e6e6"), 3))
+    oldLine.setPointsVisible(True)
+    newLine = QLineSeries()
+    newLine.setName("New facts")
+    newLine.setPen(QPen(QColor("#777777"), 2))
+    newLine.setPointsVisible(True)
+
+    chart = QChart()
+    chart.addSeries(oldLine)
+    chart.addSeries(newLine)
+    chart.setBackgroundBrush(QBrush(QColor("#000000")))
+    chart.setBackgroundRoundness(0)
+    chart.legend().setLabelColor(QColor("#e6e6e6"))
+    chart.legend().setAlignment(Qt.AlignBottom)
+
+    lessons = QValueAxis()
+    lessons.setRange(1, AI.N_LESSONS)
+    lessons.setTickCount(AI.N_LESSONS)
+    lessons.setLabelFormat("%d")
+    lessons.setTitleText("Lesson")
+    confidence = QValueAxis()
+    confidence.setRange(0, 100)
+    confidence.setTickCount(6)
+    confidence.setLabelFormat("%d")
+    confidence.setTitleText("Confidence (%)")
+    for axis in (lessons, confidence):
+        axis.setLabelsColor(QColor("#e6e6e6"))
+        axis.setTitleBrush(QBrush(QColor("#777777")))
+        axis.setGridLineColor(QColor("#1c1c1c"))
+        axis.setLinePenColor(QColor("#3a3a3a"))
+    chart.addAxis(lessons, Qt.AlignBottom)
+    chart.addAxis(confidence, Qt.AlignLeft)
+    for line in (oldLine, newLine):
+        line.attachAxis(lessons)
+        line.attachAxis(confidence)
+
+    view = QChartView(chart)
+    view.setRenderHint(QPainter.Antialiasing)
+    view.setBackgroundBrush(QBrush(QColor("#000000")))
+    view.setFrameShape(QChartView.NoFrame)
+    view.setMinimumHeight(240)
+    return view
