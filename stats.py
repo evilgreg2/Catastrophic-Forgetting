@@ -6,6 +6,8 @@ from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QVBoxLayout, QW
 import graph
 
 forgetDrop = 20
+forgottenDrop = 50
+weakBelow = 50
 summary = None
 oldLine = None
 newLine = None
@@ -149,3 +151,14 @@ def makeFactsTable():
     table.setSortingEnabled(True)
     table.sortByColumn(4, Qt.AscendingOrder)
     return table
+
+
+# Weak if it never got above 50, Forgotten if it lost over 50 points from its best, Fading if over 20
+def factStatus(now, best):
+    if best < weakBelow:
+        return "Weak"
+    if best - now > forgottenDrop:
+        return "Forgotten"
+    if best - now > forgetDrop:
+        return "Fading"
+    return "Learned"
