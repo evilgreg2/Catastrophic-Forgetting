@@ -182,9 +182,7 @@ def fillFactsTable(history):
         for name, data in last.items():
             if not data["taught"]:
                 continue
-            best = 0
-            for saved in history:
-                best = max(best, saved["nodes"][name]["confidence"])
+            best = bestConfidence(history, name)
             now = data["confidence"]
             info = graph.factInfo[name]
             status = factStatus(now, best)
@@ -198,3 +196,11 @@ def fillFactsTable(history):
                     item.setForeground(QColor(colors[status]))
                 table.setItem(row, col, item)
     table.setSortingEnabled(True)
+
+
+# the highest confidence a fact has had so far
+def bestConfidence(history, name):
+    best = 0
+    for saved in history:
+        best = max(best, saved["nodes"][name]["confidence"])
+    return best
