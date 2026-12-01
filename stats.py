@@ -170,14 +170,14 @@ def showStats(history):
 # one row per fact, click a column header to sort
 def makeFactsTable():
     global table
-    table = QTableWidget(0, 6)
-    table.setHorizontalHeaderLabels(["Lesson", "Topic", "Fact", "Now", "Change", "Status"])
+    table = QTableWidget(0, 5)
+    table.setHorizontalHeaderLabels(["Learned in lesson", "Fact", "Now", "Change", "Status"])
     table.verticalHeader().hide()
     table.setEditTriggers(QTableWidget.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectRows)
-    table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
+    table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
     table.setSortingEnabled(True)
-    table.sortByColumn(4, Qt.AscendingOrder)
+    table.sortByColumn(3, Qt.AscendingOrder)
     table.horizontalHeader().sortIndicatorChanged.connect(filterFactsTable)
     return table
 
@@ -208,14 +208,17 @@ def fillFactsTable(history):
             now = data["confidence"]
             info = graph.factInfo[name]
             status = factStatus(now, best)
-            values = [info["lesson"], info["topic"], info["text"], round(now), round(now - before[name]["confidence"]), status]
+            change = round(now - before[name]["confidence"])
+            values = [info["lesson"], info["text"], round(now), change, status]
             row = table.rowCount()
             table.insertRow(row)
             for col, value in enumerate(values):
                 item = QTableWidgetItem()
                 item.setData(Qt.DisplayRole, value)
-                if col == 5 and status in colors:
+                if col == 4 and status in colors:
                     item.setForeground(QColor(colors[status]))
+                if col == 3 and value < 0:
+                    item.setForeground(QColor("#c75d5d"))
                 table.setItem(row, col, item)
     table.setSortingEnabled(True)
     filterFactsTable()
@@ -306,7 +309,7 @@ def filterFactsTable(*args):
     onlyLost = lostButton.isChecked()
     shown = 0
     for row in range(table.rowCount()):
-        status = table.item(row, 5).text()
+        status = table.item(row, 4).text()
         hide = onlyLost and status not in ("Fading", "Forgotten")
         table.setRowHidden(row, hide)
         if not hide:
