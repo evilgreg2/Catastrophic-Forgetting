@@ -250,3 +250,19 @@ def updateNumberCards(stats):
         numbers[key].setText(text)
     red = shown["forgotten"] not in ("-", "0")
     numbers["forgotten"].setStyleSheet("font-size: 30px; color: #c75d5d;" if red else "font-size: 30px;")
+
+
+# one line about how the first lesson's facts are holding up
+def verdictText(history):
+    if len(history) < 2:
+        return "Run a session to see what the AI learned and forgot."
+    if len(history) == 2:
+        return "The first lesson is learned. Run another lesson to see what the AI forgets."
+    total = lost = 0
+    for name, data in history[-1]["nodes"].items():
+        if graph.factInfo[name]["lesson"] != 1:
+            continue
+        total += 1
+        if factStatus(data["confidence"], bestConfidence(history, name)) in ("Fading", "Forgotten"):
+            lost += 1
+    return f"By lesson {len(history) - 1} it has forgotten {lost} of the {total} facts it learned in lesson 1."
