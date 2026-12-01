@@ -31,6 +31,7 @@ turnSpeed = 0.4
 zoomStep = 0.9
 walkSpeed = 0.4
 fitFill = 1.5
+jumpDist = 1500
 backdropStrength = 0.1
 
 
@@ -257,6 +258,16 @@ class Graph3D(QWidget):
         self.cam.lookAt(Point3(self.tx, self.ty, self.tz), up)
         # clipping planes follow the zoom, fixed ones made everything vanish when zoomed far in or out
         self.cam.node().getLens().setNearFar(self.dist * 0.01, self.dist * 10 + 20000)
+
+    # puts the camera in front of a node, turning and tilting stay as they are
+    def lookAtNode(self, name):
+        self.autoFit = False
+        self.tx, self.ty, self.tz = worldPos(nodes[name])
+        self.dist = jumpDist
+        self.zoomDist = jumpDist
+        self.placeCam()
+        if self.onZoom:
+            self.onZoom()
 
     def viewDir(self):
         s, t = math.radians(self.spin), math.radians(self.tilt)
