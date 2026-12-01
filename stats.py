@@ -33,13 +33,10 @@ def makeStatsTab():
 
     tab = QWidget()
     layout = QVBoxLayout(tab)
-    layout.addWidget(makeNumberCards())
-    layout.addWidget(summary)
-    layout.addWidget(makeForgettingChart())
-    layout.addWidget(caption)
-    layout.addWidget(why)
-    layout.addWidget(makeTableFilter())
-    layout.addWidget(makeFactsTable(), 1)
+    layout.setSpacing(16)
+    layout.addWidget(makeSection("Latest lesson", makeNumberCards(), summary))
+    layout.addWidget(makeSection("Over time", makeForgettingChart(), caption, why))
+    layout.addWidget(makeSection("Facts", makeTableFilter(), makeFactsTable()), 1)
     return tab
 
 
@@ -315,3 +312,16 @@ def filterFactsTable(*args):
         if not hide:
             shown += 1
     lostNote.setText("Nothing forgotten yet" if onlyLost and table.rowCount() and not shown else "")
+
+
+# a small heading with the widgets for that part of the page under it
+def makeSection(title, *widgets):
+    section = QWidget()
+    layout = QVBoxLayout(section)
+    layout.setContentsMargins(0, 0, 0, 0)
+    heading = QLabel(title)
+    heading.setStyleSheet("color: #777777;")
+    layout.addWidget(heading)
+    for widget in widgets:
+        layout.addWidget(widget)
+    return section
