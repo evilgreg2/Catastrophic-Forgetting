@@ -42,6 +42,7 @@ def lessonStats(history):
         now = history[k]["nodes"]
         before = history[k - 1]["nodes"]
         new, old, oldBefore, dropped = [], [], [], []
+        kept = lost = 0
         for name, data in now.items():
             if not data["taught"]:
                 continue
@@ -50,6 +51,11 @@ def lessonStats(history):
                 continue
             old.append(data["confidence"])
             oldBefore.append(before[name]["confidence"])
+            status = factStatus(data["confidence"], bestConfidence(history[:k + 1], name))
+            if status == "Learned":
+                kept += 1
+            elif status != "Weak":
+                lost += 1
             drop = before[name]["confidence"] - data["confidence"]
             if drop > forgetDrop:
                 dropped.append((drop, name))
@@ -61,6 +67,9 @@ def lessonStats(history):
             "old": sum(old) / len(old) if old else None,
             "oldBefore": sum(oldBefore) / len(oldBefore) if oldBefore else None,
             "dropped": dropped,
+            "oldCount": len(old),
+            "kept": kept,
+            "lost": lost,
         })
     return stats
 
@@ -144,6 +153,7 @@ def updateForgettingChart(stats):
 def showStats(history):
     stats = lessonStats(history)
     updateForgettingChart(stats)
+    updateNumberCards(stats)
     fillFactsTable(history)
     summary.setText(summaryText(stats))
 
@@ -225,3 +235,18 @@ def makeNumberCards():
         box.addWidget(caption)
         layout.addWidget(card)
     return row
+
+
+# fills the three numbers from the latest lesson, dashes when there is nothing to show yet
+def updateNumberCards(stats):
+    shown = {"learned": "-", "kept": "-", "forgotten": "-"}
+    if stats:
+        s = stats[-1]
+        shown["learned"] = str(s["newCount"])
+        if s["oldCount"]:
+            shown["kept"] = f"{s['kept']} of {s['oldCount']}"
+            shown["forgotten"] = str(s["lost"])
+    for key, text in shown.items():
+        numbers[key].setText(text)
+    red = shown["forgotten"] not in ("-", "0")
+    numbers["forgotten"].setStyleSheet("font-size: 30px; color: #c75d5d;" if red else "font-size: 30px;")
