@@ -15,6 +15,7 @@ table = None
 numbers = {}
 lostButton = None
 allButton = None
+lostNote = None
 
 
 # the page that explains what the AI learned and forgot
@@ -177,6 +178,7 @@ def makeFactsTable():
     table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
     table.setSortingEnabled(True)
     table.sortByColumn(4, Qt.AscendingOrder)
+    table.horizontalHeader().sortIndicatorChanged.connect(filterFactsTable)
     return table
 
 
@@ -216,6 +218,7 @@ def fillFactsTable(history):
                     item.setForeground(QColor(colors[status]))
                 table.setItem(row, col, item)
     table.setSortingEnabled(True)
+    filterFactsTable()
 
 
 # the highest confidence a fact has had so far
@@ -278,7 +281,7 @@ def verdictText(history):
 
 # buttons above the table to pick between lost facts and all facts
 def makeTableFilter():
-    global lostButton, allButton
+    global lostButton, allButton, lostNote
     lostButton = QPushButton("Lost facts")
     allButton = QPushButton("All facts")
     row = QWidget()
@@ -289,5 +292,23 @@ def makeTableFilter():
         button.setAutoExclusive(True)
         layout.addWidget(button)
     lostButton.setChecked(True)
+    lostNote = QLabel("")
+    lostNote.setStyleSheet("color: #777777;")
+    layout.addWidget(lostNote)
     layout.addStretch()
+    lostButton.clicked.connect(filterFactsTable)
+    allButton.clicked.connect(filterFactsTable)
     return row
+
+
+# hides the facts that were not lost when Lost facts is picked, it has to run again after every sort
+def filterFactsTable(*args):
+    onlyLost = lostButton.isChecked()
+    shown = 0
+    for row in range(table.rowCount()):
+        status = table.item(row, 5).text()
+        hide = onlyLost and status not in ("Fading", "Forgotten")
+        table.setRowHidden(row, hide)
+        if not hide:
+            shown += 1
+    lostNote.setText("Nothing forgotten yet" if onlyLost and table.rowCount() and not shown else "")
