@@ -1,7 +1,7 @@
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
 
@@ -12,6 +12,7 @@ summary = None
 oldLine = None
 newLine = None
 table = None
+numbers = {}
 
 
 # the page that explains what the AI learned and forgot
@@ -26,6 +27,7 @@ def makeStatsTab():
 
     tab = QWidget()
     layout = QVBoxLayout(tab)
+    layout.addWidget(makeNumberCards())
     layout.addWidget(summary)
     layout.addWidget(makeForgettingChart())
     layout.addWidget(why)
@@ -204,3 +206,22 @@ def bestConfidence(history, name):
     for saved in history:
         best = max(best, saved["nodes"][name]["confidence"])
     return best
+
+
+# three big numbers for the latest lesson
+def makeNumberCards():
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 0, 0, 0)
+    for key, title in [("learned", "New facts learned"), ("kept", "Older facts still remembered"), ("forgotten", "Older facts forgotten")]:
+        card = QWidget()
+        card.setStyleSheet("background-color: #141414;")
+        box = QVBoxLayout(card)
+        numbers[key] = QLabel("-")
+        numbers[key].setStyleSheet("font-size: 30px;")
+        caption = QLabel(title)
+        caption.setStyleSheet("color: #777777;")
+        box.addWidget(numbers[key])
+        box.addWidget(caption)
+        layout.addWidget(card)
+    return row
