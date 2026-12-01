@@ -16,6 +16,7 @@ numbers = {}
 lostButton = None
 allButton = None
 lostNote = None
+onFactClick = None
 
 
 # the page that explains what the AI learned and forgot
@@ -176,7 +177,14 @@ def makeFactsTable():
     table.setSortingEnabled(True)
     table.sortByColumn(3, Qt.AscendingOrder)
     table.horizontalHeader().sortIndicatorChanged.connect(filterFactsTable)
+    table.cellClicked.connect(rowClicked)
     return table
+
+
+# sends out the node name of the row you clicked, the main window decides what to do with it
+def rowClicked(row, col):
+    if onFactClick:
+        onFactClick(table.item(row, 1).data(Qt.UserRole))
 
 
 # Weak if it never got above 50, Forgotten if it lost over 50 points from its best, Fading if over 20
@@ -212,6 +220,7 @@ def fillFactsTable(history):
             for col, value in enumerate(values):
                 item = QTableWidgetItem()
                 item.setData(Qt.DisplayRole, value)
+                item.setData(Qt.UserRole, name)
                 if col == 4 and status in colors:
                     item.setForeground(QColor(colors[status]))
                 if col == 3 and value < 0:
