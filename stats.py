@@ -1,5 +1,5 @@
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
@@ -23,6 +23,9 @@ def makeStatsTab():
     why = QLabel("Why does it forget? The AI learns by nudging its numbers a little. Every new lesson nudges them to fit the new facts, "
                  "which can overwrite the numbers that held older facts. That is called catastrophic forgetting.")
     why.setWordWrap(True)
+    caption = QLabel("The white line is what the AI already knew. It falls each time it learns something new.")
+    caption.setWordWrap(True)
+    caption.setStyleSheet("color: #777777;")
     why.setStyleSheet("color: #777777;")
 
     tab = QWidget()
@@ -30,6 +33,7 @@ def makeStatsTab():
     layout.addWidget(makeNumberCards())
     layout.addWidget(summary)
     layout.addWidget(makeForgettingChart())
+    layout.addWidget(caption)
     layout.addWidget(why)
     layout.addWidget(makeFactsTable(), 1)
     return tab
@@ -107,6 +111,7 @@ def makeForgettingChart():
     chart.addSeries(newLine)
     chart.setBackgroundBrush(QBrush(QColor("#000000")))
     chart.setBackgroundRoundness(0)
+    chart.setMargins(QMargins(0, 0, 0, 0))
     chart.legend().setLabelColor(QColor("#e6e6e6"))
     chart.legend().setAlignment(Qt.AlignBottom)
 
@@ -135,7 +140,7 @@ def makeForgettingChart():
     view.setRenderHint(QPainter.Antialiasing)
     view.setBackgroundBrush(QBrush(QColor("#000000")))
     view.setFrameShape(QChartView.NoFrame)
-    view.setMinimumHeight(240)
+    view.setMinimumHeight(220)
     return view
 
 
