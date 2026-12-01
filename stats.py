@@ -1,7 +1,7 @@
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
 
@@ -13,6 +13,8 @@ oldLine = None
 newLine = None
 table = None
 numbers = {}
+lostButton = None
+allButton = None
 
 
 # the page that explains what the AI learned and forgot
@@ -35,6 +37,7 @@ def makeStatsTab():
     layout.addWidget(makeForgettingChart())
     layout.addWidget(caption)
     layout.addWidget(why)
+    layout.addWidget(makeTableFilter())
     layout.addWidget(makeFactsTable(), 1)
     return tab
 
@@ -271,3 +274,20 @@ def verdictText(history):
         if factStatus(data["confidence"], bestConfidence(history, name)) in ("Fading", "Forgotten"):
             lost += 1
     return f"By lesson {len(history) - 1} it has forgotten {lost} of the {total} facts it learned in lesson 1."
+
+
+# buttons above the table to pick between lost facts and all facts
+def makeTableFilter():
+    global lostButton, allButton
+    lostButton = QPushButton("Lost facts")
+    allButton = QPushButton("All facts")
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 0, 0, 0)
+    for button in (lostButton, allButton):
+        button.setCheckable(True)
+        button.setAutoExclusive(True)
+        layout.addWidget(button)
+    lostButton.setChecked(True)
+    layout.addStretch()
+    return row
