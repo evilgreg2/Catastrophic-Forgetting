@@ -84,6 +84,14 @@ class MainWindow(QMainWindow):
 
 
 
+    # clicking a fact in the Stats table opens the Web tab on that node, nodes that aren't on screen yet are skipped
+    def jump_to_fact(self, name):
+        if nodeSystem.balls[name].isHidden():
+            return
+        self.tabs.setCurrentIndex(0)
+        nodeSystem.selectNode(name)
+        self.graphArea.lookAtNode(name)
+
     # graph on top and the terminal log under it
     def build_left_side(self):
         layout = QVBoxLayout()
@@ -96,10 +104,11 @@ class MainWindow(QMainWindow):
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         nodeSystem.onSelect = self.nodeInfo.setText
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
-        tabs = QTabWidget()
-        tabs.addTab(self.graphArea, "Web")
-        tabs.addTab(stats.makeStatsTab(), "Stats")
-        layout.addWidget(tabs, 3)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self.graphArea, "Web")
+        self.tabs.addTab(stats.makeStatsTab(), "Stats")
+        stats.onFactClick = self.jump_to_fact
+        layout.addWidget(self.tabs, 3)
 
 
 
