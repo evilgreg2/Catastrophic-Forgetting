@@ -207,9 +207,14 @@ def pickNode(mx, my):
 
 # clicking a ball selects it, clicking it again or empty space puts everything back
 def clicked(mx, my):
-    global selected
     name = pickNode(mx, my)
-    selected = None if name is None or name == selected else name
+    selectNode(None if name is None or name == selected else name)
+
+
+# picks a node by name from the code, None puts everything back
+def selectNode(name):
+    global selected
+    selected = name
     showSelected()
 
 
