@@ -155,7 +155,7 @@ def showStats(history):
     updateForgettingChart(stats)
     updateNumberCards(stats)
     fillFactsTable(history)
-    summary.setText(summaryText(stats))
+    summary.setText(verdictText(history))
 
 
 # one row per fact, click a column header to sort
