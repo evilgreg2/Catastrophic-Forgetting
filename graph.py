@@ -9,7 +9,7 @@ loadPrcFileData("", "window-type offscreen\nwin-size 1000 600\naudio-library-nam
 
 from direct.showbase.ShowBase import ShowBase
 from panda3d.core import AntialiasAttrib, Camera, CardMaker, FrameBufferProperties, GraphicsOutput, GraphicsPipe, NodePath, OrthographicLens, Point2, Point3, Texture, Vec3, WindowProperties
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, Qt, QTimer, QVariantAnimation, Signal
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -168,6 +168,7 @@ class Graph3D(QWidget):
         self.onClick = None
         self.onZoom = None
         self.onFrame = None
+        self.glide = None
         self.refDist = self.dist
         self.zoomDist = self.dist
         self.autoFit = True
@@ -259,12 +260,22 @@ class Graph3D(QWidget):
         # clipping planes follow the zoom, fixed ones made everything vanish when zoomed far in or out
         self.cam.node().getLens().setNearFar(self.dist * 0.01, self.dist * 10 + 20000)
 
-    # puts the camera in front of a node, turning and tilting stay as they are
+    # glides the camera in front of a node, turning and tilting stay as they are
     def lookAtNode(self, name):
         self.autoFit = False
-        self.tx, self.ty, self.tz = worldPos(nodes[name])
-        self.dist = jumpDist
-        self.zoomDist = jumpDist
+        if self.glide:
+            self.glide.stop()
+        start = (self.tx, self.ty, self.tz, self.dist)
+        end = (*worldPos(nodes[name]), jumpDist)
+        self.glide = QVariantAnimation(self, duration=500, startValue=0.0, endValue=1.0)
+        self.glide.setEasingCurve(QEasingCurve.InOutCubic)
+        self.glide.valueChanged.connect(lambda t: self.glideTo(start, end, t))
+        self.glide.start()
+
+    # one step of the glide, t goes from 0 to 1
+    def glideTo(self, start, end, t):
+        self.tx, self.ty, self.tz, self.dist = [a + (b - a) * t for a, b in zip(start, end)]
+        self.zoomDist = self.dist
         self.placeCam()
         if self.onZoom:
             self.onZoom()
