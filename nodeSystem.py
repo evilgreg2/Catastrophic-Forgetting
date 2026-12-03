@@ -65,6 +65,14 @@ def ballColor(confidence):
     return c.redF(), c.greenF(), c.blueF(), 1
 
 
+# the colors the legend shows, from forgotten at 0 to strong at 100
+def legendColors():
+    stops = []
+    for level in (0, 25, 50, 75, 100):
+        stops.append((f"{level}%", confidenceColor(level)))
+    return stops
+
+
 def fadeNode(name, confidence):
     targetConfidence[name] = confidence
     # a new node just shows up with its right color, no fade from red
