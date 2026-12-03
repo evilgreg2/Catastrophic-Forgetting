@@ -177,6 +177,17 @@ def findNodes(word):
     return found
 
 
+# matches get a bit bigger and everything else dims the same way it does when you pick a node
+def highlightNodes(found):
+    selectNode(None)
+    for name, ball in balls.items():
+        if name in found:
+            ball.setScale(nodeSize * 1.3)
+        else:
+            ball.setColorScale(0.2, 0.2, 0.2, 1)
+            glows[name].setColorScale(0.2, 0.2, 0.2, 0.15)
+
+
 def showSelected():
     friends = friendsOf(selected) if selected is not None else None
     for name, ball in balls.items():
