@@ -124,6 +124,33 @@ class MainWindow(QMainWindow):
 
 
 
+    # a row of color dots with the confidence under each so the node colors make sense
+    def build_legend(self):
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+
+        title = QLabel("Node color is how sure the AI is")
+        title.setWordWrap(True)
+        title.setStyleSheet("color: #777777;")
+        layout.addWidget(title)
+
+        row = QHBoxLayout()
+        for label, color in nodeSystem.legendColors():
+            col = QVBoxLayout()
+            col.setSpacing(2)
+            dot = QLabel()
+            dot.setFixedSize(12, 12)
+            dot.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #3a3a3a; border-radius: 6px;")
+            text = QLabel(label)
+            text.setStyleSheet("color: #777777; font-size: 10px;")
+            col.addWidget(dot, 0, Qt.AlignHCenter)
+            col.addWidget(text, 0, Qt.AlignHCenter)
+            row.addLayout(col)
+        layout.addLayout(row)
+        return box
+
     # settings button and node info on top, history slider and run buttons on the bottom
     def build_sidebar(self):
         self.settingsButton = QPushButton("Settings")
