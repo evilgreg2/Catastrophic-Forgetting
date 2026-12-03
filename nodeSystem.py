@@ -166,6 +166,17 @@ def updateCounts():
     return len(friendsOf(selected)), conns
 
 
+# the nodes on screen whose topic or fact has the word in it, caps don't matter
+def findNodes(word):
+    word = word.lower()
+    found = set()
+    for name, ball in balls.items():
+        info = factInfo[name]
+        if not ball.isHidden() and (word in info["text"].lower() or word in info["topic"].lower()):
+            found.add(name)
+    return found
+
+
 def showSelected():
     friends = friendsOf(selected) if selected is not None else None
     for name, ball in balls.items():
