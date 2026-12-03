@@ -26,11 +26,10 @@ METHOD_TIPS = {
     "EWC": "Penalizes changes to weights that mattered for earlier lessons.",
 }
 N_LESSONS = 10
-FACTS_PER_LESSON = 4
+FACTS_PER_LESSON = 10
 REPLAY_FRACTION = 0.25   # Replay: re-teach this fraction of old facts each lesson
 EWC_LAMBDA = 100.0       # EWC: penalty strength (raise it to protect old facts harder)
 BATCH_SIZE = 8
-REUSE_CHANCE = 0.85      # how often a fact reuses a name from an earlier fact, more reuse means more links
 RESULTS_FILE = Path(__file__).resolve().parent / "results" / "results.csv"
 LINKS_FILE = Path(__file__).resolve().parent / "results" / "links.csv"
 
@@ -77,11 +76,14 @@ def make_curriculum(seed):
         t = i % len(TEMPLATES)
         topic, questions, answer = TEMPLATES[t]
         a = new_name()
-        if t in CHAINS:
-            parent = facts[i - (t - CHAINS[t])]
-            b = parent["answer_name"]
-        elif mentions and rng.random() < REUSE_CHANCE:
-            b = rng.choice(list(mentions))
+        lessonStart = i - i % FACTS_PER_LESSON
+        last = facts[max(lessonStart - FACTS_PER_LESSON, 0):lessonStart]
+        if last:
+            # every lesson builds on the one before it, so its facts always link back
+            fits = [f for f in last if f["id"] % len(TEMPLATES) == CHAINS.get(t)]
+            b = rng.choice(fits or last)["answer_name"]
+        elif t in CHAINS:
+            b = facts[i - (t - CHAINS[t])]["answer_name"]
         else:
             b = new_name()
 
@@ -224,7 +226,7 @@ class Experiment:
     # trains on the next lesson, scores every fact and saves the results
     def teach_next_lesson(self, lr, epochs):
         if self.lesson >= N_LESSONS:
-            raise ValueError("All lessons are done. Press Restart Training to start a new experiment.")
+            raise ValueError("All lessons are done. Press Apply Changes to start a new experiment.")
         self.lesson += 1
         new = [f for f in self.facts if f["lesson"] == self.lesson]
         old = list(self.taught)
