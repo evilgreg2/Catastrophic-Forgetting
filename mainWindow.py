@@ -165,6 +165,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.settingsButton)
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
+        layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)
         layout.addWidget(self.speedSlider)
         layout.addWidget(self.historyLabel)
