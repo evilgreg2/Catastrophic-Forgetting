@@ -297,6 +297,7 @@ class MainWindow(QMainWindow):
         self.experiment = None
         self.runButton.show()
         self.log.clear()
+        self.searchBox.clear()
         nodeSystem.clearGraph()
         stats.showStats(graph.history)
         self.graphBuilt = False
