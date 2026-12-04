@@ -89,6 +89,8 @@ QPushButton:disabled { background-color: #1c1c1c; color: #777777; }
 QSpinBox, QDoubleSpinBox, QComboBox {
     background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 3px;
 }
+QLineEdit { background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 6px; }
+QLineEdit:focus { border: 1px solid #777777; }
 QComboBox QAbstractItemView {
     background-color: #1c1c1c; border: 1px solid #3a3a3a; selection-background-color: #404040;
 }

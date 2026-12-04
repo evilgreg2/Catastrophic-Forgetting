@@ -1,5 +1,5 @@
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit,
+from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 import graph
@@ -80,6 +80,10 @@ class MainWindow(QMainWindow):
         self.nodeInfo.setAlignment(Qt.AlignTop | Qt.AlignLeft)
 
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
+
+        self.searchBox = QLineEdit()
+        self.searchBox.setPlaceholderText("Find a fact")
+        self.searchBox.setClearButtonEnabled(True)
 
 
 
@@ -163,6 +167,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(sidebar)
 
         layout.addWidget(self.settingsButton)
+        layout.addWidget(self.searchBox)
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
