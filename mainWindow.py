@@ -85,8 +85,18 @@ class MainWindow(QMainWindow):
         self.searchBox.setPlaceholderText("Find a fact")
         self.searchBox.setClearButtonEnabled(True)
 
+        self.matchLabel = QLabel()
+        self.matchLabel.setStyleSheet("color: #777777;")
+        self.matchLabel.hide()
 
 
+
+
+    # runs the search and says how many nodes matched, the label is hidden while the box is empty
+    def show_matches(self, word):
+        count = nodeSystem.searchFor(word)
+        self.matchLabel.setVisible(bool(word.strip()))
+        self.matchLabel.setText("No matches" if count == 0 else f"{count} match" + ("es" if count > 1 else ""))
 
     # clicking a fact in the Stats table opens the Web tab on that node, nodes that aren't on screen yet are skipped
     def jump_to_fact(self, name):
@@ -107,7 +117,7 @@ class MainWindow(QMainWindow):
         self.graphArea.setObjectName("graphArea")
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         nodeSystem.onSelect = self.nodeInfo.setText
-        self.searchBox.textChanged.connect(nodeSystem.searchFor)
+        self.searchBox.textChanged.connect(self.show_matches)
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
         self.tabs = QTabWidget()
         self.tabs.addTab(self.graphArea, "Web")
@@ -169,6 +179,7 @@ class MainWindow(QMainWindow):
 
         layout.addWidget(self.settingsButton)
         layout.addWidget(self.searchBox)
+        layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
