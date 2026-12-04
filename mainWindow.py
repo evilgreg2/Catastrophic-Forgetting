@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         self.graphArea.setObjectName("graphArea")
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         nodeSystem.onSelect = self.nodeInfo.setText
+        self.searchBox.textChanged.connect(nodeSystem.searchFor)
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
         self.tabs = QTabWidget()
         self.tabs.addTab(self.graphArea, "Web")
