@@ -323,6 +323,16 @@ def filterFactsTable(*args):
     lostNote.setText("Nothing forgotten yet" if onlyLost and table.rowCount() and not shown else "")
 
 
+# the header and every row you can see, in the order the table shows them
+def tableRows():
+    rows = [[table.horizontalHeaderItem(col).text() for col in range(table.columnCount())]]
+    for row in range(table.rowCount()):
+        if table.isRowHidden(row):
+            continue
+        rows.append([table.item(row, col).text() for col in range(table.columnCount())])
+    return rows
+
+
 # a small heading with the widgets for that part of the page under it
 def makeSection(title, *widgets):
     section = QWidget()
