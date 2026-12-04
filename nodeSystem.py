@@ -188,6 +188,17 @@ def highlightNodes(found):
             glows[name].setColorScale(0.2, 0.2, 0.2, 0.15)
 
 
+# highlights what the word matches and says how many that is, an empty word puts everything back
+def searchFor(word):
+    word = word.strip()
+    if not word:
+        selectNode(None)
+        return 0
+    found = findNodes(word)
+    highlightNodes(found)
+    return len(found)
+
+
 def showSelected():
     friends = friendsOf(selected) if selected is not None else None
     for name, ball in balls.items():
