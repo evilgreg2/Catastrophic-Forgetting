@@ -118,6 +118,21 @@ def pickExample(history):
     return biggest
 
 
+# tells what happened to one forgotten fact in plain words, name is the node of the fact
+def storyText(history, name):
+    k = len(history) - 1
+    info = graph.factInfo[name]
+    before = history[-2]["nodes"][name]["confidence"]
+    now = history[-1]["nodes"][name]["confidence"]
+    text = (f"In lesson {info['lesson']} the AI learned:\n{info['text']}\n\n"
+            f"After lesson {k - 1} it was {before:.0f}% sure. Now it is only {now:.0f}% sure.\n\n")
+    newer = graph.newerFacts(name, k)
+    if newer:
+        return text + (f"Lesson {k} taught a fact with the same name:\n{graph.factInfo[newer[0]]['text']}\n\n"
+                       f"When two facts share a name, learning the new one can push out the old one.")
+    return text + f"No new fact shares its name. The AI nudged its numbers to fit lesson {k}, and that overwrote some of what held this fact."
+
+
 # line chart of how sure the AI is of old and new facts after each lesson
 def makeForgettingChart():
     global oldLine, newLine
