@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
         self.experiment = None
         self.worker = None
         self.graphBuilt = False
+        self.story = ""
         self.create_controls()
         graph_layout = self.build_left_side()
         sidebar = self.build_sidebar()
@@ -92,6 +93,10 @@ class MainWindow(QMainWindow):
 
 
 
+    # shows the info of the picked node, or the story of the lesson when nothing is picked
+    def show_info(self, text):
+        self.nodeInfo.setText(text or self.story)
+
     # runs the search and says how many nodes matched, the label is hidden while the box is empty
     def show_matches(self, word):
         count = nodeSystem.searchFor(word)
@@ -116,7 +121,7 @@ class MainWindow(QMainWindow):
         self.graphArea = graph.Graph3D()
         self.graphArea.setObjectName("graphArea")
         self.graphArea.moved.connect(nodeSystem.hoverRay)
-        nodeSystem.onSelect = self.nodeInfo.setText
+        nodeSystem.onSelect = self.show_info
         self.searchBox.textChanged.connect(self.show_matches)
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
         self.tabs = QTabWidget()
@@ -272,6 +277,15 @@ class MainWindow(QMainWindow):
         stats.showStats(graph.history)
         self.show_message(stats.summaryText(stats.lessonStats(graph.history)))
 
+        pick = stats.pickExample(graph.history)
+        if pick:
+            self.story = stats.storyText(graph.history, pick[1])
+        elif len(graph.history) == 2:
+            self.story = "Lesson 1 is learned. Run the next lesson and the app will show you a fact the AI forgets and explain why."
+        else:
+            self.story = f"Lesson {len(graph.history) - 1}: no older fact lost more than {stats.forgetDrop} points this time."
+        nodeSystem.selectNode(None)
+
         self.historySlider.setMaximum(len(graph.history) - 1)
         self.historySlider.setValue(self.historySlider.maximum())
 
@@ -298,6 +312,8 @@ class MainWindow(QMainWindow):
         self.runButton.show()
         self.log.clear()
         self.searchBox.clear()
+        self.story = ""
+        self.nodeInfo.setText("")
         nodeSystem.clearGraph()
         stats.showStats(graph.history)
         self.graphBuilt = False
