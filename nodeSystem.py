@@ -43,6 +43,7 @@ appearAnims = {}
 popAnims = {}
 auraAnims = {}
 selected = None
+lit = set()
 targetConfidence = {}
 
 # Connection Settings
@@ -116,11 +117,11 @@ def lineThickness(pair):
 # the lines touching the selected node go solid white and on top of everything, the rest get really faint
 def styleLine(pair):
     line = lines[pair]
-    if selected is None:
+    if selected is None and not lit:
         line.clearColor()
         line.clearColorScale()
         line.clearBin()
-    elif selected in pair:
+    elif selected in pair or (pair[0] in lit and pair[1] in lit):
         line.setColor(1, 1, 1, 1)
         line.clearColorScale()
         line.setBin("fixed", -10)
@@ -186,6 +187,17 @@ def highlightNodes(found):
         else:
             ball.setColorScale(0.2, 0.2, 0.2, 1)
             glows[name].setColorScale(0.2, 0.2, 0.2, 0.15)
+    lit.update(found)
+    for pair in lines:
+        styleLine(pair)
+
+
+# lights up a forgotten fact and the facts from that lesson that share its name, everything else dims
+def spotlight(name, lesson):
+    highlightNodes({name, *graph.newerFacts(name, lesson)})
+    # a forgotten node is dark, so give it a white glow and a pulse to make sure it stands out
+    glows[name].setColor(1, 1, 1, 1)
+    auraNode(name)
 
 
 # highlights what the word matches and says how many that is, an empty word puts everything back
@@ -200,6 +212,7 @@ def searchFor(word):
 
 
 def showSelected():
+    lit.clear()
     friends = friendsOf(selected) if selected is not None else None
     for name, ball in balls.items():
         if friends is None or name in friends:
@@ -407,6 +420,7 @@ def clearGraph():
     global selected, hoverName
     graph.clearGraph()
     selected = None
+    lit.clear()
     onSelect("")
     onCount(0, 0)
     for a in nodeFades.values():
