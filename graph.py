@@ -71,6 +71,15 @@ def loadGraph(facts, links):
         connections[tuple(pair)] = 0
 
 
+# the facts from that lesson that share a name with this older fact
+def newerFacts(name, lesson):
+    found = []
+    for old, new in connections:
+        if old == name and factInfo[new]["lesson"] == lesson:
+            found.append(new)
+    return found
+
+
 # Saves a copy of all node data and all connection strengths to history
 def saveHistory():
     history.append({
