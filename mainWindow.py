@@ -28,6 +28,7 @@ class MainWindow(QMainWindow):
         self.worker = None
         self.graphBuilt = False
         self.story = ""
+        self.pick = None
         self.create_controls()
         graph_layout = self.build_left_side()
         sidebar = self.build_sidebar()
@@ -92,6 +93,15 @@ class MainWindow(QMainWindow):
 
 
 
+
+    # once the new nodes have arrived the story fact lights up and the camera glides to it, a node you picked yourself is left alone
+    def focus_story(self):
+        nodeSystem.onSettled = None
+        if not self.pick or nodeSystem.selected is not None:
+            return
+        name = self.pick[1]
+        nodeSystem.spotlight(name, len(graph.history) - 1)
+        self.graphArea.lookAtNode(name)
 
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
@@ -284,7 +294,12 @@ class MainWindow(QMainWindow):
             self.story = "Lesson 1 is learned. Run the next lesson and the app will show you a fact the AI forgets and explain why."
         else:
             self.story = f"Lesson {len(graph.history) - 1}: no older fact lost more than {stats.forgetDrop} points this time."
+        self.pick = pick
         nodeSystem.selectNode(None)
+        if nodeSystem.connectionQueue:
+            nodeSystem.onSettled = self.focus_story
+        else:
+            self.focus_story()
 
         self.historySlider.setMaximum(len(graph.history) - 1)
         self.historySlider.setValue(self.historySlider.maximum())
@@ -313,6 +328,7 @@ class MainWindow(QMainWindow):
         self.log.clear()
         self.searchBox.clear()
         self.story = ""
+        self.pick = None
         self.nodeInfo.setText("")
         nodeSystem.clearGraph()
         stats.showStats(graph.history)

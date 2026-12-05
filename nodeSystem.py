@@ -19,6 +19,7 @@ lineWidths = {}
 scene3d = None
 view3d = None
 onSelect = None
+onSettled = None
 haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
@@ -600,6 +601,8 @@ def lineFinished():
     connectionAnimations.pop(0).deleteLater()
     if connectionQueue:
         drawNextLine()
+    elif onSettled:
+        onSettled()
     onCount(*updateCounts())
 
 
