@@ -105,6 +105,19 @@ def biggestDrop(history):
     return dropped[0] if dropped else None
 
 
+# the fact the story is about, a forgotten fact with a newer one sharing its name shows the cause best
+# but it only wins if it lost at least half as much as the biggest drop, a small drop isn't a good example
+def pickExample(history):
+    biggest = biggestDrop(history)
+    if biggest is None:
+        return None
+    lesson = len(history) - 1
+    for drop, name in lessonStats(history)[-1]["dropped"]:
+        if drop * 2 >= biggest[0] and graph.newerFacts(name, lesson):
+            return drop, name
+    return biggest
+
+
 # line chart of how sure the AI is of old and new facts after each lesson
 def makeForgettingChart():
     global oldLine, newLine
