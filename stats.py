@@ -1,3 +1,5 @@
+import csv
+
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
@@ -331,6 +333,12 @@ def tableRows():
             continue
         rows.append([table.item(row, col).text() for col in range(table.columnCount())])
     return rows
+
+
+# writes the table rows to a csv file
+def saveTable(path):
+    with open(path, "w", newline="") as f:
+        csv.writer(f).writerows(tableRows())
 
 
 # a small heading with the widgets for that part of the page under it
