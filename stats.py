@@ -97,6 +97,14 @@ def summaryText(stats):
     return text + f" {len(s['dropped'])} dropped by more than {forgetDrop} points. The biggest was \"{graph.factInfo[name]['text']}\" which fell {drop:.0f} points."
 
 
+# the older fact that lost the most points in the latest lesson as (points, name), None if nothing dropped much
+def biggestDrop(history):
+    if len(history) < 3:
+        return None
+    dropped = lessonStats(history)[-1]["dropped"]
+    return dropped[0] if dropped else None
+
+
 # line chart of how sure the AI is of old and new facts after each lesson
 def makeForgettingChart():
     global oldLine, newLine
