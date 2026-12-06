@@ -26,6 +26,7 @@ animSpeed = 1.0
 popGrow = 1.5
 auraSize = 3
 auraStrength = 3
+pulseSize = 2.5
 driftSize = 5
 driftSpeed = 1.6
 hoverName = None
@@ -45,10 +46,13 @@ auraAnims = {}
 selected = None
 lit = set()
 targetConfidence = {}
+pulseAnim = None
+pulseRings = []
 
 # Node Color Settings
 redBelow = 0.4
 forgottenRed = (199, 93, 93)
+gainGreen = (93, 170, 120)
 
 # Connection Settings
 cutoff = 0
@@ -197,6 +201,43 @@ def highlightNodes(found):
     lit.update(found)
     for pair in lines:
         styleLine(pair)
+
+
+# rings in this color keep spreading out of these nodes until stopPulse, everything else dims
+def pulseNodes(names, color):
+    global pulseAnim
+    stopPulse()
+    highlightNodes(names)
+    card = makeRing()
+    for name in names:
+        ring = card.copyTo(balls[name])
+        ring.setColor(color[0] / 255, color[1] / 255, color[2] / 255, 1)
+        pulseRings.append(ring)
+
+    def spread(t):
+        for ring in pulseRings:
+            ring.setScale(0.35 + (pulseSize - 0.35) * t)
+            ring.setAlphaScale(1 - t)
+
+    pulseAnim = QVariantAnimation(view3d)
+    pulseAnim.setDuration(animTime(1200))
+    pulseAnim.setStartValue(0.0)
+    pulseAnim.setEndValue(1.0)
+    pulseAnim.setLoopCount(-1)
+    pulseAnim.valueChanged.connect(spread)
+    pulseAnim.start()
+
+
+def stopPulse():
+    global pulseAnim
+    if pulseAnim is None:
+        return
+    pulseAnim.stop()
+    pulseAnim.deleteLater()
+    pulseAnim = None
+    for ring in pulseRings:
+        ring.removeNode()
+    pulseRings.clear()
 
 
 # highlights what the word matches and says how many that is, an empty word puts everything back
@@ -417,6 +458,7 @@ def drawNodes(view):
 
 def clearGraph():
     global selected, hoverName
+    stopPulse()
     graph.clearGraph()
     selected = None
     lit.clear()
@@ -553,6 +595,16 @@ def appear(name):
     anim.start()
     popNode(name)
     auraNode(name)
+
+
+# thin ring that faces the camera, the walkthrough pulse grows it out of a node
+def makeRing():
+    ring = makeCard("ring", 256, haloSize, lambda d, a, np: np.exp(-((d - 0.85) / 0.08) ** 2))
+    ring.setBillboardPointEye(0.5)
+    ring.setDepthWrite(False)
+    ring.setAttrib(ColorBlendAttrib.make(ColorBlendAttrib.MAdd, ColorBlendAttrib.OIncomingAlpha, ColorBlendAttrib.OOne))
+    ring.setBin("fixed", -6)
+    return ring
 
 
 # quick pop, the dot grows a bit and settles back

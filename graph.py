@@ -32,6 +32,7 @@ zoomStep = 0.9
 walkSpeed = 0.4
 fitFill = 1.5
 jumpDist = 1500
+tourDist = 500
 backdropStrength = 0.1
 
 
@@ -270,12 +271,12 @@ class Graph3D(QWidget):
         self.cam.node().getLens().setNearFar(self.dist * 0.01, self.dist * 10 + 20000)
 
     # glides the camera in front of a node, turning and tilting stay as they are
-    def lookAtNode(self, name):
+    def lookAtNode(self, name, dist=jumpDist):
         self.autoFit = False
         if self.glide:
             self.glide.stop()
         start = (self.tx, self.ty, self.tz, self.dist)
-        end = (*worldPos(nodes[name]), jumpDist)
+        end = (*worldPos(nodes[name]), dist)
         self.glide = QVariantAnimation(self, duration=500, startValue=0.0, endValue=1.0)
         self.glide.setEasingCurve(QEasingCurve.InOutCubic)
         self.glide.valueChanged.connect(lambda t: self.glideTo(start, end, t))

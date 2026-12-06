@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
             self.show_step()
         else:
             self.story = self.lessonText
+            nodeSystem.stopPulse()
             nodeSystem.selectNode(None)
 
     # flies to one fact and shows how sure the AI was before the lesson and after it
@@ -125,12 +126,13 @@ class MainWindow(QMainWindow):
         name = self.tour[self.tourIdx]
         before = graph.history[-2]["nodes"][name]["confidence"]
         now = graph.history[-1]["nodes"][name]["confidence"]
-        color = "#c75d5d" if now < before else "#5daa78"
+        dropped = now < before
+        color = "#c75d5d" if dropped else "#5daa78"
         self.story = (f"Fact {self.tourIdx + 1} of {len(self.tour)}<br><br>{graph.factInfo[name]['text']}<br><br>"
                       f'<span style="font-size: 20px; color: {color};">{before:.0f}% → {now:.0f}%</span>')
         self.nextStepButton.setText("Finish" if self.tourIdx == len(self.tour) - 1 else "Next")
-        nodeSystem.selectNode(None)
-        self.graphArea.lookAtNode(name)
+        nodeSystem.pulseNodes({name}, nodeSystem.forgottenRed if dropped else nodeSystem.gainGreen)
+        self.graphArea.lookAtNode(name, graph.tourDist)
 
     def next_step(self):
         if self.tourIdx == len(self.tour) - 1:
