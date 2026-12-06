@@ -299,6 +299,15 @@ def pickNode(mx, my):
     return best
 
 
+# where a node is in the graph's pixels, None if it's off screen
+def screenPos(name):
+    p = view3d.cam.getRelativePoint(scene3d, balls[name].getPos(scene3d))
+    spot = Point2()
+    if not view3d.cam.node().getLens().project(p, spot):
+        return None
+    return (spot.x + 1) / 2 * view3d.width(), (1 - spot.y) / 2 * view3d.height()
+
+
 # clicking a ball selects it, clicking it again or empty space puts everything back
 def clicked(mx, my):
     name = pickNode(mx, my)

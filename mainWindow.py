@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
             self.show_step()
         else:
             self.story = self.lessonText
+            self.changeTag.hide()
             nodeSystem.stopPulse()
             nodeSystem.selectNode(None)
 
@@ -130,9 +131,21 @@ class MainWindow(QMainWindow):
         color = "#c75d5d" if dropped else "#5daa78"
         self.story = (f"Fact {self.tourIdx + 1} of {len(self.tour)}<br><br>{graph.factInfo[name]['text']}<br><br>"
                       f'<span style="font-size: 20px; color: {color};">{before:.0f}% → {now:.0f}%</span>')
+        self.changeTag.setText(f"{'−' if dropped else '+'}{abs(now - before):.0f}%")
+        self.changeTag.setStyleSheet(f"color: {color}; font-size: 16px; background-color: rgba(0, 0, 0, 170); border-radius: 4px; padding: 2px 6px;")
+        self.changeTag.adjustSize()
         self.nextStepButton.setText("Finish" if self.tourIdx == len(self.tour) - 1 else "Next")
         nodeSystem.pulseNodes({name}, nodeSystem.forgottenRed if dropped else nodeSystem.gainGreen)
         self.graphArea.lookAtNode(name, graph.tourDist)
+
+    # keeps the change label next to the fact the walkthrough is on, it hides when the fact is off screen
+    def place_tag(self):
+        if not self.tourButton.isChecked():
+            return
+        pos = nodeSystem.screenPos(self.tour[self.tourIdx])
+        self.changeTag.setVisible(pos is not None)
+        if pos:
+            self.changeTag.move(int(pos[0]) + 24, int(pos[1]) - self.changeTag.height() // 2)
 
     def next_step(self):
         if self.tourIdx == len(self.tour) - 1:
@@ -169,6 +182,9 @@ class MainWindow(QMainWindow):
         self.graphArea = graph.Graph3D()
         self.graphArea.setObjectName("graphArea")
         self.graphArea.moved.connect(nodeSystem.hoverRay)
+        self.graphArea.timer.timeout.connect(self.place_tag)
+        self.changeTag = QLabel(self.graphArea)
+        self.changeTag.hide()
         nodeSystem.onSelect = self.show_info
         self.searchBox.textChanged.connect(self.show_matches)
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
