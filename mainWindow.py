@@ -1,3 +1,5 @@
+import math
+
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
@@ -88,11 +90,14 @@ class MainWindow(QMainWindow):
         self.tourButton.hide()
         self.tourButton.toggled.connect(self.toggle_tour)
 
+        self.whyButton = QPushButton("Why?")
+        self.whyButton.clicked.connect(self.show_why)
         self.nextStepButton = QPushButton("Next")
         self.nextStepButton.clicked.connect(self.next_step)
         self.tourRow = QWidget()
         row = QHBoxLayout(self.tourRow)
         row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.whyButton)
         row.addWidget(self.nextStepButton)
         self.tourRow.hide()
 
@@ -135,8 +140,24 @@ class MainWindow(QMainWindow):
         self.changeTag.setStyleSheet(f"color: {color}; font-size: 16px; background-color: rgba(0, 0, 0, 170); border-radius: 4px; padding: 2px 6px;")
         self.changeTag.adjustSize()
         self.nextStepButton.setText("Finish" if self.tourIdx == len(self.tour) - 1 else "Next")
+        self.whyButton.setEnabled(True)
         nodeSystem.pulseNodes({name}, nodeSystem.forgottenRed if dropped else nodeSystem.gainGreen)
         self.graphArea.lookAtNode(name, graph.tourDist)
+
+    # lights up the newer fact that shares this one's name and adds the reason it moved to the card
+    def show_why(self):
+        name = self.tour[self.tourIdx]
+        newer = graph.newerFacts(name, len(graph.history) - 1)
+        self.story += "<br><br>" + stats.whyText(graph.history, name)
+        self.whyButton.setEnabled(False)
+        nodeSystem.highlightNodes({name, *newer})
+        for other in newer:
+            nodeSystem.auraNode(other)
+        # pull back so the fact and the one that pushed it out are both on screen
+        if newer:
+            a, b = graph.worldPos(graph.nodes[name]), graph.worldPos(graph.nodes[newer[0]])
+            mid = [(x + y) / 2 for x, y in zip(a, b)]
+            self.graphArea.glideCam(mid, max(graph.tourDist, math.dist(a, b) * 1.5))
 
     # keeps the change label next to the fact the walkthrough is on, it hides when the fact is off screen
     def place_tag(self):
@@ -348,7 +369,7 @@ class MainWindow(QMainWindow):
         if lesson == 1:
             self.lessonText = "Lesson 1 is learned. Run the next lesson to see what the AI forgets."
         elif self.tour:
-            self.lessonText = f"Lesson {lesson} is done and {len(self.tour)} older facts changed. Walk through them to see what happened."
+            self.lessonText = f"Lesson {lesson} is done and {len(self.tour)} older facts changed. Walk through them to see what it forgot and why."
         else:
             self.lessonText = f"Lesson {lesson} is done. None of the older facts moved more than {stats.tourMin} points."
         self.story = self.lessonText

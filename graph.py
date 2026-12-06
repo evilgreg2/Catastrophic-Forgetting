@@ -272,11 +272,15 @@ class Graph3D(QWidget):
 
     # glides the camera in front of a node, turning and tilting stay as they are
     def lookAtNode(self, name, dist=jumpDist):
+        self.glideCam(worldPos(nodes[name]), dist)
+
+    # glides the camera to look at a spot from this far away
+    def glideCam(self, pos, dist):
         self.autoFit = False
         if self.glide:
             self.glide.stop()
         start = (self.tx, self.ty, self.tz, self.dist)
-        end = (*worldPos(nodes[name]), dist)
+        end = (*pos, dist)
         self.glide = QVariantAnimation(self, duration=500, startValue=0.0, endValue=1.0)
         self.glide.setEasingCurve(QEasingCurve.InOutCubic)
         self.glide.valueChanged.connect(lambda t: self.glideTo(start, end, t))

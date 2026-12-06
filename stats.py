@@ -114,19 +114,19 @@ def changedFacts(history):
     return [name for change, name in sorted(drops) + sorted(gains)]
 
 
-# tells what happened to one forgotten fact in plain words, name is the node of the fact
-def storyText(history, name):
+# a short reason a fact moved in the latest lesson, a newer fact that shares its name is the usual cause
+def whyText(history, name):
     k = len(history) - 1
-    info = graph.factInfo[name]
-    before = history[-2]["nodes"][name]["confidence"]
-    now = history[-1]["nodes"][name]["confidence"]
-    text = (f"In lesson {info['lesson']} the AI learned:\n{info['text']}\n\n"
-            f"After lesson {k - 1} it was {before:.0f}% sure. Now it is only {now:.0f}% sure.\n\n")
+    dropped = history[-1]["nodes"][name]["confidence"] < history[-2]["nodes"][name]["confidence"]
     newer = graph.newerFacts(name, k)
     if newer:
-        return text + (f"Lesson {k} taught a fact with the same name:\n{graph.factInfo[newer[0]]['text']}\n\n"
-                       f"When two facts share a name, learning the new one can push out the old one.")
-    return text + f"No new fact shares its name. The AI nudged its numbers to fit lesson {k}, and that overwrote some of what held this fact."
+        text = f"Lesson {k} taught a new fact with the same name:<br>{graph.factInfo[newer[0]]['text']}<br><br>"
+        if dropped:
+            return text + "Learning the new one pushed out the old one."
+        return text + "Seeing the name again helped the AI remember this one too."
+    if dropped:
+        return f"No new fact shares its name. The AI nudged its numbers to fit lesson {k}, and that overwrote some of what held this fact."
+    return f"No new fact shares its name. The AI nudged its numbers to fit lesson {k}, and that happened to help this fact."
 
 
 # line chart of how sure the AI is of old and new facts after each lesson
