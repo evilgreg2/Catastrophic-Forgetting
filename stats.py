@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPu
 import graph
 
 forgetDrop = 20
+tourMin = 5
 forgottenDrop = 50
 weakBelow = 50
 summary = None
@@ -97,25 +98,20 @@ def summaryText(stats):
     return text + f" {len(s['dropped'])} dropped by more than {forgetDrop} points. The biggest was \"{graph.factInfo[name]['text']}\" which fell {drop:.0f} points."
 
 
-# the older fact that lost the most points in the latest lesson as (points, name), None if nothing dropped much
-def biggestDrop(history):
-    if len(history) < 3:
-        return None
-    dropped = lessonStats(history)[-1]["dropped"]
-    return dropped[0] if dropped else None
-
-
-# the fact the story is about, a forgotten fact with a newer one sharing its name shows the cause best
-# but it only wins if it lost at least half as much as the biggest drop, a small drop isn't a good example
-def pickExample(history):
-    biggest = biggestDrop(history)
-    if biggest is None:
-        return None
+# the older facts that moved at least tourMin points in the latest lesson, biggest drops first and then the gains
+def changedFacts(history):
+    before, now = history[-2]["nodes"], history[-1]["nodes"]
     lesson = len(history) - 1
-    for drop, name in lessonStats(history)[-1]["dropped"]:
-        if drop * 2 >= biggest[0] and graph.newerFacts(name, lesson):
-            return drop, name
-    return biggest
+    drops, gains = [], []
+    for name, data in now.items():
+        if not data["taught"] or graph.factInfo[name]["lesson"] == lesson:
+            continue
+        change = data["confidence"] - before[name]["confidence"]
+        if change <= -tourMin:
+            drops.append((change, name))
+        elif change >= tourMin:
+            gains.append((-change, name))
+    return [name for change, name in sorted(drops) + sorted(gains)]
 
 
 # tells what happened to one forgotten fact in plain words, name is the node of the fact

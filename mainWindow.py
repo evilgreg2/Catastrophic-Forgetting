@@ -28,6 +28,9 @@ class MainWindow(QMainWindow):
         self.worker = None
         self.graphBuilt = False
         self.story = ""
+        self.lessonText = ""
+        self.tour = []
+        self.tourIdx = 0
         self.create_controls()
         graph_layout = self.build_left_side()
         sidebar = self.build_sidebar()
@@ -80,6 +83,19 @@ class MainWindow(QMainWindow):
         self.nodeInfo.setWordWrap(True)
         self.nodeInfo.setAlignment(Qt.AlignTop | Qt.AlignLeft)
 
+        self.tourButton = QPushButton("Walk through what changed")
+        self.tourButton.setCheckable(True)
+        self.tourButton.hide()
+        self.tourButton.toggled.connect(self.toggle_tour)
+
+        self.nextStepButton = QPushButton("Next")
+        self.nextStepButton.clicked.connect(self.next_step)
+        self.tourRow = QWidget()
+        row = QHBoxLayout(self.tourRow)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.nextStepButton)
+        self.tourRow.hide()
+
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
 
         self.searchBox = QLineEdit()
@@ -92,6 +108,36 @@ class MainWindow(QMainWindow):
 
 
 
+
+    # starts or ends the walk through the facts that changed in the latest lesson
+    def toggle_tour(self, on):
+        self.tourButton.setText("End walkthrough" if on else "Walk through what changed")
+        self.tourRow.setVisible(on)
+        if on:
+            self.tourIdx = 0
+            self.show_step()
+        else:
+            self.story = self.lessonText
+            nodeSystem.selectNode(None)
+
+    # flies to one fact and shows how sure the AI was before the lesson and after it
+    def show_step(self):
+        name = self.tour[self.tourIdx]
+        before = graph.history[-2]["nodes"][name]["confidence"]
+        now = graph.history[-1]["nodes"][name]["confidence"]
+        color = "#c75d5d" if now < before else "#5daa78"
+        self.story = (f"Fact {self.tourIdx + 1} of {len(self.tour)}<br><br>{graph.factInfo[name]['text']}<br><br>"
+                      f'<span style="font-size: 20px; color: {color};">{before:.0f}% → {now:.0f}%</span>')
+        self.nextStepButton.setText("Finish" if self.tourIdx == len(self.tour) - 1 else "Next")
+        nodeSystem.selectNode(None)
+        self.graphArea.lookAtNode(name)
+
+    def next_step(self):
+        if self.tourIdx == len(self.tour) - 1:
+            self.tourButton.setChecked(False)
+            return
+        self.tourIdx += 1
+        self.show_step()
 
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
@@ -186,6 +232,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
+        layout.addWidget(self.tourButton)
+        layout.addWidget(self.tourRow)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)
@@ -277,13 +325,16 @@ class MainWindow(QMainWindow):
         stats.showStats(graph.history)
         self.show_message(stats.summaryText(stats.lessonStats(graph.history)))
 
-        pick = stats.pickExample(graph.history)
-        if pick:
-            self.story = stats.storyText(graph.history, pick[1])
-        elif len(graph.history) == 2:
-            self.story = "Lesson 1 is learned. Run the next lesson and the app will show you a fact the AI forgets and explain why."
+        self.tour = stats.changedFacts(graph.history)
+        lesson = len(graph.history) - 1
+        if lesson == 1:
+            self.lessonText = "Lesson 1 is learned. Run the next lesson to see what the AI forgets."
+        elif self.tour:
+            self.lessonText = f"Lesson {lesson} is done and {len(self.tour)} older facts changed. Walk through them to see what happened."
         else:
-            self.story = f"Lesson {len(graph.history) - 1}: no older fact lost more than {stats.forgetDrop} points this time."
+            self.lessonText = f"Lesson {lesson} is done. None of the older facts moved more than {stats.tourMin} points."
+        self.story = self.lessonText
+        self.tourButton.setVisible(bool(self.tour))
         nodeSystem.selectNode(None)
 
         self.historySlider.setMaximum(len(graph.history) - 1)
@@ -309,6 +360,8 @@ class MainWindow(QMainWindow):
         model = self.modelBox.currentText()
         method = self.methodBox.currentText()
         self.experiment = None
+        self.tourButton.setChecked(False)
+        self.tourButton.hide()
         self.runButton.show()
         self.log.clear()
         self.searchBox.clear()
@@ -338,6 +391,8 @@ class MainWindow(QMainWindow):
         if self.experiment is None:
             self.show_message("The model isn't loaded yet.")
             return
+        self.tourButton.setChecked(False)
+        self.tourButton.hide()
         self.show_message(f"Teaching lesson {self.experiment.lesson + 1}...")
         self.start_task(self.experiment.teach_next_lesson, self.show_lesson_result,
                         self.learningRateBox.value(), self.epochsBox.value())
