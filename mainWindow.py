@@ -1,6 +1,6 @@
 import math
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
+from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
@@ -94,11 +94,18 @@ class MainWindow(QMainWindow):
         self.whyButton.clicked.connect(self.show_why)
         self.nextStepButton = QPushButton("Next")
         self.nextStepButton.clicked.connect(self.next_step)
+        self.autoButton = QPushButton("Auto")
+        self.autoButton.setCheckable(True)
+        self.autoButton.toggled.connect(self.toggle_auto)
+        self.autoTimer = QTimer(self)
+        self.autoTimer.setSingleShot(True)
+        self.autoTimer.timeout.connect(self.auto_step)
         self.tourRow = QWidget()
         row = QHBoxLayout(self.tourRow)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.whyButton)
         row.addWidget(self.nextStepButton)
+        row.addWidget(self.autoButton)
         self.tourRow.hide()
 
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
@@ -122,13 +129,22 @@ class MainWindow(QMainWindow):
             self.tourIdx = 0
             self.show_step()
         else:
+            self.autoButton.setChecked(False)
             self.story = self.lessonText
             self.changeTag.hide()
             nodeSystem.stopPulse()
             nodeSystem.selectNode(None)
 
-    # flies to one fact and shows how sure the AI was before the lesson and after it
+    # flies to one fact and shows how sure the AI was before the lesson and after it, the last stop is the new facts
     def show_step(self):
+        last = self.tourIdx == len(self.tour)
+        self.nextStepButton.setText("Finish" if last else "Next")
+        self.whyButton.setEnabled(not last)
+        if self.autoButton.isChecked():
+            self.autoTimer.start(nodeSystem.animTime(2500))
+        if last:
+            self.show_new_facts()
+            return
         name = self.tour[self.tourIdx]
         before = graph.history[-2]["nodes"][name]["confidence"]
         now = graph.history[-1]["nodes"][name]["confidence"]
@@ -139,10 +155,19 @@ class MainWindow(QMainWindow):
         self.changeTag.setText(f"{'−' if dropped else '+'}{abs(now - before):.0f}%")
         self.changeTag.setStyleSheet(f"color: {color}; font-size: 16px; background-color: rgba(0, 0, 0, 170); border-radius: 4px; padding: 2px 6px;")
         self.changeTag.adjustSize()
-        self.nextStepButton.setText("Finish" if self.tourIdx == len(self.tour) - 1 else "Next")
-        self.whyButton.setEnabled(True)
         nodeSystem.pulseNodes({name}, nodeSystem.forgottenRed if dropped else nodeSystem.gainGreen)
         self.graphArea.lookAtNode(name, graph.tourDist)
+
+    # every fact from the latest lesson pulses green and the camera pulls back to fit them all
+    def show_new_facts(self):
+        lesson = len(graph.history) - 1
+        new = {name for name, info in graph.factInfo.items() if info["lesson"] == lesson}
+        self.story = f"It {'also ' if self.tour else ''}learned {len(new)} new facts in lesson {lesson}. They're the ones pulsing green."
+        self.changeTag.hide()
+        nodeSystem.pulseNodes(new, nodeSystem.gainGreen)
+        pts = [graph.worldPos(graph.nodes[name]) for name in new]
+        mid = [sum(p[i] for p in pts) / len(pts) for i in range(3)]
+        self.graphArea.glideCam(mid, max(graph.tourDist, 3 * max(math.dist(p, mid) for p in pts)))
 
     # lights up the newer fact that shares this one's name and adds the reason it moved to the card
     def show_why(self):
@@ -161,7 +186,7 @@ class MainWindow(QMainWindow):
 
     # keeps the change label next to the fact the walkthrough is on, it hides when the fact is off screen
     def place_tag(self):
-        if not self.tourButton.isChecked():
+        if not self.tourButton.isChecked() or self.tourIdx == len(self.tour):
             return
         pos = nodeSystem.screenPos(self.tour[self.tourIdx])
         self.changeTag.setVisible(pos is not None)
@@ -169,11 +194,31 @@ class MainWindow(QMainWindow):
             self.changeTag.move(int(pos[0]) + 24, int(pos[1]) - self.changeTag.height() // 2)
 
     def next_step(self):
-        if self.tourIdx == len(self.tour) - 1:
+        if self.tourIdx == len(self.tour):
             self.tourButton.setChecked(False)
             return
         self.tourIdx += 1
         self.show_step()
+
+    def toggle_auto(self, on):
+        self.autoButton.setText("Stop" if on else "Auto")
+        if on:
+            self.autoTimer.start(nodeSystem.animTime(2500))
+        else:
+            self.autoTimer.stop()
+
+    # auto stops on the last stop instead of closing the walkthrough
+    def auto_step(self):
+        if self.tourIdx == len(self.tour):
+            self.autoButton.setChecked(False)
+        else:
+            self.next_step()
+
+    # grabbing the camera while auto is running stops it so the two don't fight
+    def eventFilter(self, obj, event):
+        if obj is self.graphArea and event.type() in (QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress):
+            self.autoButton.setChecked(False)
+        return super().eventFilter(obj, event)
 
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
@@ -204,6 +249,7 @@ class MainWindow(QMainWindow):
         self.graphArea.setObjectName("graphArea")
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         self.graphArea.timer.timeout.connect(self.place_tag)
+        self.graphArea.installEventFilter(self)
         self.changeTag = QLabel(self.graphArea)
         self.changeTag.hide()
         nodeSystem.onSelect = self.show_info
@@ -373,7 +419,7 @@ class MainWindow(QMainWindow):
         else:
             self.lessonText = f"Lesson {lesson} is done. None of the older facts moved more than {stats.tourMin} points."
         self.story = self.lessonText
-        self.tourButton.setVisible(bool(self.tour))
+        self.tourButton.show()
         nodeSystem.selectNode(None)
 
         self.historySlider.setMaximum(len(graph.history) - 1)
