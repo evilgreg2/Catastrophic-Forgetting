@@ -19,7 +19,6 @@ lineWidths = {}
 scene3d = None
 view3d = None
 onSelect = None
-onSettled = None
 haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
@@ -198,14 +197,6 @@ def highlightNodes(found):
     lit.update(found)
     for pair in lines:
         styleLine(pair)
-
-
-# lights up a forgotten fact and the facts from that lesson that share its name, everything else dims
-def spotlight(name, lesson):
-    highlightNodes({name, *graph.newerFacts(name, lesson)})
-    # a forgotten node is dark, so give it a white glow and a pulse to make sure it stands out
-    glows[name].setColor(1, 1, 1, 1)
-    auraNode(name)
 
 
 # highlights what the word matches and says how many that is, an empty word puts everything back
@@ -608,8 +599,6 @@ def lineFinished():
     connectionAnimations.pop(0).deleteLater()
     if connectionQueue:
         drawNextLine()
-    elif onSettled:
-        onSettled()
     onCount(*updateCounts())
 
 

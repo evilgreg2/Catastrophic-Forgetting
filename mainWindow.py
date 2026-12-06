@@ -28,9 +28,6 @@ class MainWindow(QMainWindow):
         self.worker = None
         self.graphBuilt = False
         self.story = ""
-        self.pick = None
-        self.examples = []
-        self.exampleIdx = 0
         self.create_controls()
         graph_layout = self.build_left_side()
         sidebar = self.build_sidebar()
@@ -83,10 +80,6 @@ class MainWindow(QMainWindow):
         self.nodeInfo.setWordWrap(True)
         self.nodeInfo.setAlignment(Qt.AlignTop | Qt.AlignLeft)
 
-        self.nextButton = QPushButton("Next example")
-        self.nextButton.hide()
-        self.nextButton.clicked.connect(self.next_example)
-
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
 
         self.searchBox = QLineEdit()
@@ -99,23 +92,6 @@ class MainWindow(QMainWindow):
 
 
 
-
-    # once the new nodes have arrived the story fact lights up and the camera glides to it, a node you picked yourself is left alone
-    def focus_story(self):
-        nodeSystem.onSettled = None
-        if not self.pick or nodeSystem.selected is not None:
-            return
-        name = self.pick[1]
-        nodeSystem.spotlight(name, len(graph.history) - 1)
-        self.graphArea.lookAtNode(name)
-
-    # moves on to the next forgotten fact in the list, tells its story and flies to it
-    def next_example(self):
-        self.exampleIdx = (self.exampleIdx + 1) % len(self.examples)
-        self.pick = self.examples[self.exampleIdx]
-        self.story = stats.storyText(graph.history, self.pick[1])
-        nodeSystem.selectNode(None)
-        self.focus_story()
 
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
@@ -210,7 +186,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
-        layout.addWidget(self.nextButton)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)
@@ -309,16 +284,7 @@ class MainWindow(QMainWindow):
             self.story = "Lesson 1 is learned. Run the next lesson and the app will show you a fact the AI forgets and explain why."
         else:
             self.story = f"Lesson {len(graph.history) - 1}: no older fact lost more than {stats.forgetDrop} points this time."
-        self.pick = pick
-        dropped = stats.lessonStats(graph.history)[-1]["dropped"][:3]
-        self.examples = ([pick] + [d for d in dropped if d[1] != pick[1]])[:3] if pick else []
-        self.exampleIdx = 0
-        self.nextButton.setVisible(len(self.examples) > 1)
         nodeSystem.selectNode(None)
-        if nodeSystem.connectionQueue:
-            nodeSystem.onSettled = self.focus_story
-        else:
-            self.focus_story()
 
         self.historySlider.setMaximum(len(graph.history) - 1)
         self.historySlider.setValue(self.historySlider.maximum())
@@ -347,9 +313,6 @@ class MainWindow(QMainWindow):
         self.log.clear()
         self.searchBox.clear()
         self.story = ""
-        self.pick = None
-        self.examples = []
-        self.nextButton.hide()
         self.nodeInfo.setText("")
         nodeSystem.clearGraph()
         stats.showStats(graph.history)
