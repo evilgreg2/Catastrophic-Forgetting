@@ -47,6 +47,10 @@ selected = None
 lit = set()
 targetConfidence = {}
 
+# Node Color Settings
+redBelow = 0.4
+forgottenRed = (199, 93, 93)
+
 # Connection Settings
 cutoff = 0
 minWidth = 0.5
@@ -58,7 +62,10 @@ maxAlpha = 255
 def confidenceColor(confidence):
     t = max(0, min(confidence, 100)) / 100
     shade = int(60 + t * 195)
-    return QColor(shade, shade, shade)
+    # facts the AI has mostly forgotten fade toward the same muted red the Stats tab uses
+    warm = max(0, 1 - t / redBelow)
+    r, g, b = [int(shade + (red - shade) * warm) for red in forgottenRed]
+    return QColor(r, g, b)
 
 
 # same color as above but in the 0 to 1 form panda wants

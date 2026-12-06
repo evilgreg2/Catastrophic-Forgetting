@@ -175,7 +175,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
 
-        title = QLabel("Node color is how sure the AI is")
+        title = QLabel("Node color is how sure the AI is, red means forgotten")
         title.setWordWrap(True)
         title.setStyleSheet("color: #777777;")
         layout.addWidget(title)
