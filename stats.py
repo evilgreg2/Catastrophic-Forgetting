@@ -3,7 +3,7 @@ import csv
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
 
@@ -307,9 +307,19 @@ def makeTableFilter():
     lostNote.setStyleSheet("color: #777777;")
     layout.addWidget(lostNote)
     layout.addStretch()
+    exportButton = QPushButton("Export CSV")
+    layout.addWidget(exportButton)
     lostButton.clicked.connect(filterFactsTable)
     allButton.clicked.connect(filterFactsTable)
+    exportButton.clicked.connect(exportTable)
     return row
+
+
+# asks where to save and writes the table there, nothing happens if you cancel
+def exportTable():
+    path, _ = QFileDialog.getSaveFileName(table, "Save facts table", "facts.csv", "CSV files (*.csv)")
+    if path:
+        saveTable(path)
 
 
 # hides the facts that were not lost when Lost facts is picked, it has to run again after every sort
