@@ -129,14 +129,17 @@ def makeCompareTab():
 
 
 # one row per method, best first, scored on the lesson 1 facts after the last lesson every method has reached
+# a method with fewer than 2 lessons can't show any forgetting yet, so it's greyed out under the rest
 def fillTable(runs):
     table.setRowCount(0)
-    if not runs:
-        tableNote.setText("")
-        return
-    lesson = min(len(run) for run in runs.values())
-    tableNote.setText(f"After lesson {lesson}, the last one every method has reached")
-    scores = {method: firstLessonScore(run, lesson) for method, run in runs.items()}
+    ready = {method: run for method, run in runs.items() if len(run) >= 2}
+    scores = {}
+    if ready:
+        lesson = min(len(run) for run in ready.values())
+        tableNote.setText(f"After lesson {lesson}, the last one every method has reached")
+        scores = {method: firstLessonScore(run, lesson) for method, run in ready.items()}
+    else:
+        tableNote.setText("Run a method for at least 2 lessons to see how it compares")
     for method in sorted(scores, key=lambda m: -scores[m][2]):
         kept, lost, avg = scores[method]
         row = table.rowCount()
@@ -146,6 +149,15 @@ def fillTable(runs):
             if row == 0 and len(scores) > 1:
                 item.setForeground(QColor("#5daa78"))
             table.setItem(row, col, item)
+    for method in shared.AI.METHODS:
+        if method in scores:
+            continue
+        row = table.rowCount()
+        table.insertRow(row)
+        table.setItem(row, 0, QTableWidgetItem(method))
+        table.setItem(row, 1, QTableWidgetItem("Run this method to compare" if method not in runs else "Run more lessons to compare"))
+        for col in range(2):
+            table.item(row, col).setForeground(QColor("#777777"))
 
 
 # redraws the chart from the saved runs of one model
