@@ -1,6 +1,15 @@
 import csv
 
+from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
+from PySide6.QtCore import QMargins, Qt
+from PySide6.QtGui import QBrush, QColor, QPainter, QPen
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+
 import shared
+
+methodColors = {"Plain": "#c75d5d", "LoRA": "#d0a85d", "Replay": "#5daa78", "EWC": "#6a9fd0"}
+lines = {}
+note = None
 
 
 # the saved run with the most lessons for each method of one model, a later run wins a tie
@@ -22,3 +31,77 @@ def loadRuns(model):
         if method not in best or len(lessons) >= len(best[method]):
             best[method] = lessons
     return best
+
+
+# how sure the AI is of the lesson 1 facts after each lesson, as (lesson, average confidence)
+def firstLessonCurve(run):
+    points = []
+    for k in sorted(run):
+        scores = [conf for learned, conf in run[k].values() if learned == 1]
+        points.append((k, sum(scores) / len(scores)))
+    return points
+
+
+# the page that compares the learning methods on the model picked in settings
+def makeCompareTab():
+    global note
+    note = QLabel()
+    note.setWordWrap(True)
+    note.setStyleSheet("color: #777777;")
+
+    chart = QChart()
+    chart.setBackgroundBrush(QBrush(QColor("#000000")))
+    chart.setBackgroundRoundness(0)
+    chart.setMargins(QMargins(0, 0, 0, 0))
+    chart.legend().setLabelColor(QColor("#e6e6e6"))
+    chart.legend().setAlignment(Qt.AlignBottom)
+
+    lessons = QValueAxis()
+    lessons.setRange(1, shared.AI.N_LESSONS)
+    lessons.setTickCount(shared.AI.N_LESSONS)
+    lessons.setLabelFormat("%d")
+    lessons.setTitleText("Lesson")
+    confidence = QValueAxis()
+    confidence.setRange(0, 100)
+    confidence.setTickCount(6)
+    confidence.setLabelFormat("%d")
+    confidence.setTitleText("Confidence (%)")
+    for axis in (lessons, confidence):
+        axis.setLabelsColor(QColor("#e6e6e6"))
+        axis.setTitleBrush(QBrush(QColor("#777777")))
+        axis.setGridLineColor(QColor("#1c1c1c"))
+        axis.setLinePenColor(QColor("#3a3a3a"))
+    chart.addAxis(lessons, Qt.AlignBottom)
+    chart.addAxis(confidence, Qt.AlignLeft)
+
+    for method in shared.AI.METHODS:
+        line = QLineSeries()
+        line.setName(method)
+        line.setPen(QPen(QColor(methodColors[method]), 3))
+        line.setPointsVisible(True)
+        chart.addSeries(line)
+        line.attachAxis(lessons)
+        line.attachAxis(confidence)
+        lines[method] = line
+
+    view = QChartView(chart)
+    view.setRenderHint(QPainter.Antialiasing)
+    view.setBackgroundBrush(QBrush(QColor("#000000")))
+    view.setFrameShape(QChartView.NoFrame)
+
+    tab = QWidget()
+    layout = QVBoxLayout(tab)
+    layout.addWidget(note)
+    layout.addWidget(view, 1)
+    return tab
+
+
+# redraws the chart from the saved runs of one model
+def showCompare(model):
+    runs = loadRuns(model)
+    for method, line in lines.items():
+        line.clear()
+        if method in runs:
+            for k, avg in firstLessonCurve(runs[method]):
+                line.append(k, avg)
+    note.setText(f"{model}: how sure the AI still is of the facts from lesson 1")

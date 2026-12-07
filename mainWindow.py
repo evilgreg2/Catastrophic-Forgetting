@@ -4,6 +4,7 @@ from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, Qt, QTimer,
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
+import compare
 import graph
 import nodeSystem
 import shared
@@ -230,6 +231,11 @@ class MainWindow(QMainWindow):
         self.matchLabel.setVisible(bool(word.strip()))
         self.matchLabel.setText("No matches" if count == 0 else f"{count} match" + ("es" if count > 1 else ""))
 
+    # the compare page reads the saved runs each time you open it
+    def show_tab(self, index):
+        if self.tabs.widget(index) is self.compareTab:
+            compare.showCompare(self.modelBox.currentText())
+
     # clicking a fact in the Stats table opens the Web tab on that node, nodes that aren't on screen yet are skipped
     def jump_to_fact(self, name):
         if nodeSystem.balls[name].isHidden():
@@ -258,6 +264,9 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.tabs.addTab(self.graphArea, "Web")
         self.tabs.addTab(stats.makeStatsTab(), "Stats")
+        self.compareTab = compare.makeCompareTab()
+        self.tabs.addTab(self.compareTab, "Compare")
+        self.tabs.currentChanged.connect(self.show_tab)
         stats.onFactClick = self.jump_to_fact
         layout.addWidget(self.tabs, 3)
 
