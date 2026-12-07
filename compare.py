@@ -3,13 +3,16 @@ import csv
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import shared
+import stats
 
 methodColors = {"Plain": "#c75d5d", "LoRA": "#d0a85d", "Replay": "#5daa78", "EWC": "#6a9fd0"}
 lines = {}
 note = None
+table = None
+tableNote = None
 
 
 # the saved run with the most lessons for each method of one model, a later run wins a tie
@@ -40,6 +43,22 @@ def firstLessonCurve(run):
         scores = [conf for learned, conf in run[k].values() if learned == 1]
         points.append((k, sum(scores) / len(scores)))
     return points
+
+
+# how a run's lesson 1 facts look after a lesson as (still remembered, forgotten, average confidence)
+def firstLessonScore(run, lesson):
+    kept = lost = 0
+    scores = []
+    for fact, (learned, now) in run[lesson].items():
+        if learned != 1:
+            continue
+        scores.append(now)
+        status = stats.factStatus(now, max(run[k][fact][1] for k in run if k <= lesson))
+        if status == "Learned":
+            kept += 1
+        elif status != "Weak":
+            lost += 1
+    return kept, lost, sum(scores) / len(scores)
 
 
 # the page that compares the learning methods on the model picked in settings
@@ -89,11 +108,44 @@ def makeCompareTab():
     view.setBackgroundBrush(QBrush(QColor("#000000")))
     view.setFrameShape(QChartView.NoFrame)
 
+    global table, tableNote
+    table = QTableWidget(0, 4)
+    table.setHorizontalHeaderLabels(["Method", "Still remembered", "Forgotten", "Confidence"])
+    table.verticalHeader().hide()
+    table.setEditTriggers(QTableWidget.NoEditTriggers)
+    table.setSelectionMode(QTableWidget.NoSelection)
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+    table.setFixedHeight(40 + 30 * len(shared.AI.METHODS))
+    tableNote = QLabel()
+    tableNote.setStyleSheet("color: #777777;")
+
     tab = QWidget()
     layout = QVBoxLayout(tab)
     layout.addWidget(note)
     layout.addWidget(view, 1)
+    layout.addWidget(tableNote)
+    layout.addWidget(table)
     return tab
+
+
+# one row per method, best first, scored on the lesson 1 facts after the last lesson every method has reached
+def fillTable(runs):
+    table.setRowCount(0)
+    if not runs:
+        tableNote.setText("")
+        return
+    lesson = min(len(run) for run in runs.values())
+    tableNote.setText(f"After lesson {lesson}, the last one every method has reached")
+    scores = {method: firstLessonScore(run, lesson) for method, run in runs.items()}
+    for method in sorted(scores, key=lambda m: -scores[m][2]):
+        kept, lost, avg = scores[method]
+        row = table.rowCount()
+        table.insertRow(row)
+        for col, value in enumerate([method, f"{kept} of {kept + lost}", str(lost), f"{avg:.0f}%"]):
+            item = QTableWidgetItem(value)
+            if row == 0 and len(scores) > 1:
+                item.setForeground(QColor("#5daa78"))
+            table.setItem(row, col, item)
 
 
 # redraws the chart from the saved runs of one model
@@ -104,4 +156,5 @@ def showCompare(model):
         if method in runs:
             for k, avg in firstLessonCurve(runs[method]):
                 line.append(k, avg)
+    fillTable(runs)
     note.setText(f"{model}: how sure the AI still is of the facts from lesson 1")
