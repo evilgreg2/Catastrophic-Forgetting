@@ -1,4 +1,5 @@
 import csv
+import time
 
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
@@ -16,15 +17,28 @@ note = None
 table = None
 
 
+# the run id of the moment the comparison was last reset, runs from before it are ignored but stay in the csv
+def resetPath():
+    return shared.AI.RESULTS_FILE.with_name("compare_reset.txt")
+
+
+def resetCompare():
+    resetPath().write_text(time.strftime("%Y%m%d-%H%M%S"))
+    showCompare()
+
+
 # the newest saved run for each learning method of each model, so a run you start over shows up as soon as it has a lesson
 # each run is {lesson: {fact id: (lesson it was learned in, confidence in %)}}
 def loadRuns():
     path = shared.AI.RESULTS_FILE
     if not path.exists():
         return {}
+    cutoff = resetPath().read_text().strip() if resetPath().exists() else ""
     runs = {}
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
+            if row["run_id"] <= cutoff:
+                continue
             run = runs.setdefault((row["model"], row["method"], row["run_id"]), {})
             facts = run.setdefault(int(row["lesson"]), {})
             facts[int(row["fact_id"])] = (int(row["learned_in_lesson"]), float(row["confidence"]) * 100)
