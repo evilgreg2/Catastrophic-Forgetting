@@ -16,7 +16,7 @@ note = None
 table = None
 
 
-# the saved run with the most lessons for each learning method of each model, a later run wins a tie
+# the newest saved run for each learning method of each model, so a run you start over shows up as soon as it has a lesson
 # each run is {lesson: {fact id: (lesson it was learned in, confidence in %)}}
 def loadRuns():
     path = shared.AI.RESULTS_FILE
@@ -28,12 +28,10 @@ def loadRuns():
             run = runs.setdefault((row["model"], row["method"], row["run_id"]), {})
             facts = run.setdefault(int(row["lesson"]), {})
             facts[int(row["fact_id"])] = (int(row["learned_in_lesson"]), float(row["confidence"]) * 100)
-    best = {}
+    newest = {}
     for (model, method, runId), lessons in sorted(runs.items(), key=lambda item: item[0][2]):
-        mine = best.setdefault(model, {})
-        if method not in mine or len(lessons) >= len(mine[method]):
-            mine[method] = lessons
-    return best
+        newest.setdefault(model, {})[method] = lessons
+    return newest
 
 
 # how sure the AI is of the lesson 1 facts after each lesson, as (lesson, average confidence)
