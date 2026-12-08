@@ -8,8 +8,10 @@ from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetIte
 import shared
 import stats
 
+modelDashes = [Qt.SolidLine, Qt.DashLine, Qt.DotLine]
 methodColors = {"Plain": "#c75d5d", "LoRA": "#d0a85d", "Replay": "#5daa78", "EWC": "#6a9fd0"}
-lines = {}
+chart = None
+axes = []
 note = None
 table = None
 
@@ -61,7 +63,7 @@ def firstLessonScore(run, lesson):
 
 # the page that compares the learning methods on the model picked in settings
 def makeCompareTab():
-    global note
+    global note, chart
     note = QLabel()
     note.setWordWrap(True)
     note.setStyleSheet("color: #777777;")
@@ -91,15 +93,7 @@ def makeCompareTab():
     chart.addAxis(lessons, Qt.AlignBottom)
     chart.addAxis(confidence, Qt.AlignLeft)
 
-    for method in shared.AI.METHODS:
-        line = QLineSeries()
-        line.setName(method)
-        line.setPen(QPen(QColor(methodColors[method]), 3))
-        line.setPointsVisible(True)
-        chart.addSeries(line)
-        line.attachAxis(lessons)
-        line.attachAxis(confidence)
-        lines[method] = line
+    axes.extend([lessons, confidence])
 
     view = QChartView(chart)
     view.setRenderHint(QPainter.Antialiasing)
@@ -152,14 +146,20 @@ def addRow(values, color):
         table.setItem(row, col, item)
 
 
-# redraws the chart from the saved runs of one model
-def showCompare(model):
+# redraws the chart and table from every saved run, colors are the methods and the line style is the model
+def showCompare():
     allRuns = loadRuns()
-    runs = allRuns.get(model, {})
-    for method, line in lines.items():
-        line.clear()
-        if method in runs:
-            for k, avg in firstLessonCurve(runs[method]):
+    chart.removeAllSeries()
+    for place, model in enumerate(m for m in shared.AI.MODELS if m in allRuns):
+        for method, run in allRuns[model].items():
+            line = QLineSeries()
+            line.setName(f"{model} {method}")
+            line.setPen(QPen(QColor(methodColors[method]), 3, modelDashes[place % len(modelDashes)]))
+            line.setPointsVisible(True)
+            for k, avg in firstLessonCurve(run):
                 line.append(k, avg)
+            chart.addSeries(line)
+            for axis in axes:
+                line.attachAxis(axis)
     fillTable(allRuns)
-    note.setText(f"{model}: how sure the AI still is of the facts from lesson 1")
+    note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")

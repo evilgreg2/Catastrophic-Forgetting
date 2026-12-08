@@ -45,7 +45,6 @@ class MainWindow(QMainWindow):
         self.historySlider.valueChanged.connect(self.show_history)
         self.speedSlider.valueChanged.connect(self.show_speed)
         self.progress.connect(self.show_message)
-        self.modelBox.currentTextChanged.connect(lambda: self.refresh_compare())
 
         self.restart_training()
 
@@ -235,12 +234,12 @@ class MainWindow(QMainWindow):
     # the compare page reads the saved runs each time you open it
     def show_tab(self, index):
         if self.tabs.widget(index) is self.compareTab:
-            compare.showCompare(self.modelBox.currentText())
+            compare.showCompare()
 
     # keeps the compare page current while it's open, the lesson that just finished is already saved
     def refresh_compare(self):
         if self.tabs.currentWidget() is self.compareTab:
-            compare.showCompare(self.modelBox.currentText())
+            compare.showCompare()
 
     # clicking a fact in the Stats table opens the Web tab on that node, nodes that aren't on screen yet are skipped
     def jump_to_fact(self, name):
