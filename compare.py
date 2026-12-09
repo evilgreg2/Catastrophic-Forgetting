@@ -4,7 +4,7 @@ import time
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import shared
 import stats
@@ -122,7 +122,12 @@ def makeCompareTab():
 
     tab = QWidget()
     layout = QVBoxLayout(tab)
-    layout.addWidget(note)
+    top = QHBoxLayout()
+    top.addWidget(note, 1)
+    resetButton = QPushButton("Reset comparison")
+    resetButton.clicked.connect(resetCompare)
+    top.addWidget(resetButton)
+    layout.addLayout(top)
     layout.addWidget(view, 2)
     layout.addWidget(table, 1)
     return tab
@@ -174,4 +179,7 @@ def showCompare():
             for axis in axes:
                 line.attachAxis(axis)
     fillTable(allRuns)
-    note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")
+    if allRuns:
+        note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")
+    else:
+        note.setText("Nothing to compare yet. Run a method for a few lessons and it shows up here.")
