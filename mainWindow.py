@@ -29,6 +29,7 @@ class MainWindow(QMainWindow):
 
         self.experiment = None
         self.worker = None
+        self.busy = False
         self.graphBuilt = False
         self.story = ""
         self.lessonText = ""
@@ -45,6 +46,9 @@ class MainWindow(QMainWindow):
         self.historySlider.valueChanged.connect(self.show_history)
         self.speedSlider.valueChanged.connect(self.show_speed)
         self.progress.connect(self.show_message)
+        self.methodBox.currentTextChanged.connect(self.sync_buttons)
+        self.modelBox.currentTextChanged.connect(self.sync_buttons)
+        self.seedBox.valueChanged.connect(self.sync_buttons)
 
         self.restart_training()
 
@@ -485,6 +489,7 @@ class MainWindow(QMainWindow):
                           f"{experiment.method}, seed {experiment.seed}.")
         self.show_message(shared.AI.METHOD_TIPS[experiment.method])
         self.show_message("Press Run Session to teach lesson 1.")
+        self.sync_buttons()
 
     # teaches the next lesson with whatever learning rate and epochs are set
     def run_session(self):
@@ -517,5 +522,14 @@ class MainWindow(QMainWindow):
 
     # can't press run or restart while something is already running
     def set_busy(self, busy):
-        self.runButton.setEnabled(not busy)
-        self.restartButton.setEnabled(not busy)
+        self.busy = busy
+        self.sync_buttons()
+
+    # settings only take effect on a restart, so run stays locked while the boxes differ from the loaded model
+    def sync_buttons(self, *args):
+        loaded = self.experiment
+        stale = loaded is not None and (loaded.model_name, loaded.method, loaded.seed) != (
+            self.modelBox.currentText(), self.methodBox.currentText(), self.seedBox.value())
+        self.runButton.setEnabled(not self.busy and not stale)
+        self.restartButton.setEnabled(not self.busy)
+        self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Restart Training")
