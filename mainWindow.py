@@ -526,10 +526,9 @@ class MainWindow(QMainWindow):
         self.busy = busy
         self.sync_buttons()
 
-    # LoRA only trains the small adapter layers, so it picks a higher learning rate
+    # each method has its own default, LoRA's is higher because it only trains the small adapter layers
     def pick_learning_rate(self, method):
-        if method == "LoRA":
-            self.learningRateBox.setValue(shared.AI.METHOD_LR[method])
+        self.learningRateBox.setValue(shared.AI.METHOD_LR[method])
 
     # settings only take effect on a restart, so run stays locked while the boxes differ from the loaded model
     def sync_buttons(self, *args):
