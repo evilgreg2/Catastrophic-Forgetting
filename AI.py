@@ -25,6 +25,7 @@ METHOD_TIPS = {
     "Replay": "Mixes a sample of old facts into each new lesson.",
     "EWC": "Penalizes changes to weights that mattered for earlier lessons.",
 }
+METHOD_LR = {"Plain": 0.0002, "LoRA": 0.0002, "Replay": 0.0002, "EWC": 0.0002}
 N_LESSONS = 10
 FACTS_PER_LESSON = 10
 REPLAY_FRACTION = 0.25   # Replay: re-teach this fraction of old facts each lesson

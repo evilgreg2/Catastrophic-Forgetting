@@ -58,7 +58,7 @@ class MainWindow(QMainWindow):
         self.learningRateBox.setDecimals(5)
         self.learningRateBox.setRange(0.00001, 0.01)
         self.learningRateBox.setSingleStep(0.0001)
-        self.learningRateBox.setValue(0.0002)
+        self.learningRateBox.setValue(shared.AI.METHOD_LR[shared.AI.METHODS[0]])
 
         self.seedBox = QSpinBox()
         self.seedBox.setRange(0, 9999)
