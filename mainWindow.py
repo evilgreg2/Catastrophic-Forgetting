@@ -47,6 +47,7 @@ class MainWindow(QMainWindow):
         self.speedSlider.valueChanged.connect(self.show_speed)
         self.progress.connect(self.show_message)
         self.methodBox.currentTextChanged.connect(self.sync_buttons)
+        self.methodBox.currentTextChanged.connect(self.pick_learning_rate)
         self.modelBox.currentTextChanged.connect(self.sync_buttons)
         self.seedBox.valueChanged.connect(self.sync_buttons)
 
@@ -524,6 +525,11 @@ class MainWindow(QMainWindow):
     def set_busy(self, busy):
         self.busy = busy
         self.sync_buttons()
+
+    # LoRA only trains the small adapter layers, so it picks a higher learning rate
+    def pick_learning_rate(self, method):
+        if method == "LoRA":
+            self.learningRateBox.setValue(shared.AI.METHOD_LR[method])
 
     # settings only take effect on a restart, so run stays locked while the boxes differ from the loaded model
     def sync_buttons(self, *args):
