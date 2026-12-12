@@ -257,6 +257,7 @@ class Experiment:
             "seed": self.seed, "learning_rate": lr, "epochs": epochs, "lesson": self.lesson,
             "fact_id": f["id"], "topic": f["topic"], "subject": f["subject"],
             "learned_in_lesson": f["lesson"], "confidence": round(after[f["id"]], 4),
+            "finished": False,
         } for f in self.taught]
         self._save(rows)
 
@@ -273,6 +274,22 @@ class Experiment:
             "old_before": mean(old_before, old), "old_after": mean(after, old),
         }
 
+    # older csv files don't have every column, rewrite them with the new header so new rows line up
+    # a run that already reached the last lesson counts as finished
+    def _upgrade(self, path, fields):
+        with open(path, newline="", encoding="utf-8") as fh:
+            old = list(csv.DictReader(fh))
+        if not old or list(old[0]) == fields:
+            return
+        if "finished" in fields:
+            done = {r["run_id"] for r in old if int(r["lesson"]) >= N_LESSONS}
+            for r in old:
+                r["finished"] = r["run_id"] in done
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=fields, restval="")
+            writer.writeheader()
+            writer.writerows(old)
+
     # adds rows to the csv, falls back to a backup file if the csv is locked
     def _save(self, rows, file=None):
         if not rows:
@@ -283,6 +300,8 @@ class Experiment:
         for path in (file, backup):
             try:
                 is_new = not path.exists()
+                if not is_new:
+                    self._upgrade(path, list(rows[0]))
                 with open(path, "a", newline="", encoding="utf-8") as fh:
                     writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
                     if is_new:
