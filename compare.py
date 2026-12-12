@@ -141,7 +141,7 @@ def fillTable(allRuns):
         if model not in allRuns:
             continue
         runs = allRuns[model]
-        ready = {method: run for method, run in runs.items() if len(run) >= 2}
+        ready = {method: run for method, run in runs.items() if run and len(run) >= 2}
         lesson = min((len(run) for run in ready.values()), default=0)
         scores = {method: firstLessonScore(run, lesson) for method, run in ready.items()}
         for place, method in enumerate(sorted(scores, key=lambda m: -scores[m][2])):
@@ -169,6 +169,8 @@ def showCompare():
     chart.removeAllSeries()
     for place, model in enumerate(m for m in shared.AI.MODELS if m in allRuns):
         for method, run in allRuns[model].items():
+            if not run:
+                continue
             line = QLineSeries()
             line.setName(f"{model} {method}")
             line.setPen(QPen(QColor(methodColors[method]), 3, modelDashes[place % len(modelDashes)]))
