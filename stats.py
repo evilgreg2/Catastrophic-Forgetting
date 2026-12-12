@@ -199,8 +199,10 @@ def showStats(history):
     summary.setText(verdictText(history))
 
 
-# empties the facts table and its note
+# empties the facts table, its note and the chart lines
 def clearStats():
+    oldLine.clear()
+    newLine.clear()
     table.setRowCount(0)
     lostNote.setText("")
 
