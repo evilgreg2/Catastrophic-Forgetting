@@ -257,7 +257,7 @@ class Experiment:
             "seed": self.seed, "learning_rate": lr, "epochs": epochs, "lesson": self.lesson,
             "fact_id": f["id"], "topic": f["topic"], "subject": f["subject"],
             "learned_in_lesson": f["lesson"], "confidence": round(after[f["id"]], 4),
-            "finished": False,
+            "finished": self.lesson >= N_LESSONS,
         } for f in self.taught]
         self._save(rows)
 
