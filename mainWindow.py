@@ -474,6 +474,7 @@ class MainWindow(QMainWindow):
         self.nodeInfo.setText("")
         nodeSystem.clearGraph()
         stats.showStats(graph.history)
+        stats.clearStats()
         self.graphBuilt = False
         self.historySlider.setMaximum(0)
         self.historySlider.setValue(0)

@@ -199,6 +199,12 @@ def showStats(history):
     summary.setText(verdictText(history))
 
 
+# empties the facts table and its note
+def clearStats():
+    table.setRowCount(0)
+    lostNote.setText("")
+
+
 # one row per fact, click a column header to sort
 def makeFactsTable():
     global table
