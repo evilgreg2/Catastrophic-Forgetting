@@ -27,7 +27,7 @@ def resetCompare():
     showCompare()
 
 
-# the newest saved run for each learning method of each model, so a run you start over shows up as soon as it has a lesson
+# the newest finished run for each learning method of each model, a run only counts once it has reached the last lesson
 # each run is {lesson: {fact id: (lesson it was learned in, confidence in %)}}
 def loadRuns():
     path = shared.AI.RESULTS_FILE
@@ -35,15 +35,20 @@ def loadRuns():
         return {}
     cutoff = resetPath().read_text().strip() if resetPath().exists() else ""
     runs = {}
+    finished = set()
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             if row["run_id"] <= cutoff:
                 continue
+            if row["finished"] == "True":
+                finished.add(row["run_id"])
             run = runs.setdefault((row["model"], row["method"], row["run_id"]), {})
             facts = run.setdefault(int(row["lesson"]), {})
             facts[int(row["fact_id"])] = (int(row["learned_in_lesson"]), float(row["confidence"]) * 100)
     newest = {}
     for (model, method, runId), lessons in sorted(runs.items(), key=lambda item: item[0][2]):
+        if runId not in finished:
+            continue
         newest.setdefault(model, {})[method] = lessons
     return newest
 
@@ -194,4 +199,4 @@ def showCompare():
     if allRuns:
         note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")
     else:
-        note.setText("Nothing to compare yet. Run a method for a few lessons and it shows up here.")
+        note.setText("Nothing to compare yet. Finish all the lessons with a method and it shows up here.")
