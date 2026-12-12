@@ -180,6 +180,9 @@ def showCompare():
             chart.addSeries(line)
             for axis in axes:
                 line.attachAxis(axis)
+    longest = max((len(run) for runs in allRuns.values() for run in runs.values()), default=0)
+    axes[0].setRange(1, max(2, longest))
+    axes[0].setTickCount(max(2, longest))
     fillTable(allRuns)
     if allRuns:
         note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")
