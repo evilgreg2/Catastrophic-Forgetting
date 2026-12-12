@@ -73,6 +73,13 @@ def firstLessonScore(run, lesson):
     return kept, lost, sum(scores) / len(scores), len(scores)
 
 
+# redraws every time the page is shown so it never comes back blank
+class CompareTab(QWidget):
+    def showEvent(self, event):
+        super().showEvent(event)
+        showCompare()
+
+
 # the page that compares the learning methods on the model picked in settings
 def makeCompareTab():
     global note, chart
@@ -120,7 +127,7 @@ def makeCompareTab():
     table.setSelectionMode(QTableWidget.NoSelection)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
 
-    tab = QWidget()
+    tab = CompareTab()
     layout = QVBoxLayout(tab)
     top = QHBoxLayout()
     top.addWidget(note, 1)

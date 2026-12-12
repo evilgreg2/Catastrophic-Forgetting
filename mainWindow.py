@@ -236,11 +236,6 @@ class MainWindow(QMainWindow):
         self.matchLabel.setVisible(bool(word.strip()))
         self.matchLabel.setText("No matches" if count == 0 else f"{count} match" + ("es" if count > 1 else ""))
 
-    # the compare page reads the saved runs each time you open it
-    def show_tab(self, index):
-        if self.tabs.widget(index) is self.compareTab:
-            compare.showCompare()
-
     # keeps the compare page current while it's open, the lesson that just finished is already saved
     def refresh_compare(self):
         if self.tabs.currentWidget() is self.compareTab:
@@ -276,7 +271,6 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(stats.makeStatsTab(), "Stats")
         self.compareTab = compare.makeCompareTab()
         self.tabs.addTab(self.compareTab, "Compare")
-        self.tabs.currentChanged.connect(self.show_tab)
         stats.onFactClick = self.jump_to_fact
         layout.addWidget(self.tabs, 3)
 
