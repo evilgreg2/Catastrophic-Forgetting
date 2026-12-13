@@ -682,6 +682,9 @@ def readHistory(sliderValue):
     saved = graph.readHistory(sliderValue)
     if saved is None:
         return
+    # nothing is taught at lesson 0, so a picked node would point at something hidden
+    if sliderValue == 0:
+        selectNode(None)
     for name, data in saved["nodes"].items():
         moveBall(name, data)
         fadeNode(name, data["confidence"])
