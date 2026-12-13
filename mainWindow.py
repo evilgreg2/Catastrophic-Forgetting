@@ -44,6 +44,7 @@ class MainWindow(QMainWindow):
         self.restartButton.clicked.connect(self.restart_training)
         self.runButton.clicked.connect(self.run_session)
         self.historySlider.valueChanged.connect(self.show_history)
+        self.historySlider.rangeChanged.connect(self.show_history_label)
         self.speedSlider.valueChanged.connect(self.show_speed)
         self.progress.connect(self.show_message)
         self.methodBox.currentTextChanged.connect(self.sync_buttons)
@@ -452,7 +453,11 @@ class MainWindow(QMainWindow):
     # shows the graph from an earlier lesson when you move the slider
     def show_history(self, value):
         nodeSystem.readHistory(value)
-        self.historyLabel.setText(f"History {value}/{self.historySlider.maximum()}")
+        self.show_history_label()
+
+    # the label also has to follow the slider's range, a new lesson makes the last number grow
+    def show_history_label(self, *args):
+        self.historyLabel.setText(f"History {self.historySlider.value()}/{self.historySlider.maximum()}")
 
     # throws out the current run and loads a fresh model
     def restart_training(self):
