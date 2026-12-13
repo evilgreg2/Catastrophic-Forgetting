@@ -3,8 +3,8 @@ import time
 
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
-from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtGui import QBrush, QColor, QCursor, QPainter, QPen
+from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QToolTip, QVBoxLayout, QWidget
 
 import shared
 import stats
@@ -76,6 +76,14 @@ def firstLessonScore(run, lesson):
         elif status != "Weak":
             lost += 1
     return kept, lost, sum(scores) / len(scores), len(scores)
+
+
+# shows the lesson and confidence of the point under the mouse
+def showPoint(name, point, over):
+    if over:
+        QToolTip.showText(QCursor.pos(), f"{name}\nLesson {point.x():.0f}: {point.y():.0f}%")
+    else:
+        QToolTip.hideText()
 
 
 # redraws every time the page is shown so it never comes back blank
@@ -187,6 +195,7 @@ def showCompare():
             line.setName(f"{model} {method}")
             line.setPen(QPen(QColor(methodColors[method]), 3, modelDashes[place % len(modelDashes)]))
             line.setPointsVisible(True)
+            line.hovered.connect(lambda point, over, name=line.name(): showPoint(name, point, over))
             for k, avg in firstLessonCurve(run):
                 line.append(k, avg)
             chart.addSeries(line)
