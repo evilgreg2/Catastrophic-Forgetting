@@ -218,7 +218,7 @@ def makeFactsTable():
     table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
     table.setSortingEnabled(True)
     table.sortByColumn(3, Qt.AscendingOrder)
-    table.horizontalHeader().sortIndicatorChanged.connect(filterFactsTable)
+    table.model().layoutChanged.connect(filterFactsTable)
     table.cellClicked.connect(rowClicked)
     return table
 
