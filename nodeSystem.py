@@ -23,6 +23,8 @@ haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
 animSpeed = 1.0
+redrawGap = 1 / 30
+lastRedraw = 0
 popGrow = 1.5
 auraSize = 3
 auraStrength = 3
@@ -421,9 +423,15 @@ def moveBall(name, data):
 
 
 # nodes float around their real spot a tiny bit, the lines have to be redrawn to follow them
+# the lines only get redrawn 30 times a second, rebuilding all of them every frame is the slow part
 def drift():
+    global lastRedraw
     for name, base in basePos.items():
         balls[name].setPos(*spot(name, base))
+    now = time.perf_counter()
+    if now - lastRedraw < redrawGap:
+        return
+    lastRedraw = now
     for pair, args in lineArgs.items():
         if pair not in connectionQueue and not lines[pair].isHidden():
             drawLine(pair, args[0], 1.0, args[1])
