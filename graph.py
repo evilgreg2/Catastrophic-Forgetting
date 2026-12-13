@@ -386,7 +386,7 @@ class Graph3D(QWidget):
         f = zoomStep ** steps
         # zooming in slides along the line under the cursor, zooming out just backs straight up and ignores the mouse
         if steps > 0:
-            start, aim = self.mouseRay(event.position())
+            aim = self.mouseRay(event.position())[1]
             aim.normalize()
             cam = self.cam.getPos()
             self.tx, self.ty, self.tz = cam + aim * self.dist * (1 - f) + self.viewDir() * self.dist * f
