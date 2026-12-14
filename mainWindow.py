@@ -118,6 +118,9 @@ class MainWindow(QMainWindow):
         self.resetCamButton = QPushButton("Reset camera")
         self.resetCamButton.clicked.connect(lambda: self.graphArea.resetCam())
 
+        self.fitButton = QPushButton("Fit whole web")
+        self.fitButton.clicked.connect(self.fit_web)
+
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
 
         self.searchBox = QLineEdit()
@@ -230,6 +233,11 @@ class MainWindow(QMainWindow):
             self.autoButton.setChecked(False)
         return super().eventFilter(obj, event)
 
+    # nothing to fit until the first lesson has put nodes on the graph
+    def fit_web(self):
+        if self.graphBuilt:
+            self.graphArea.frameWeb()
+
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
         self.nodeInfo.setText(text or self.story)
@@ -337,6 +345,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.tourButton)
         layout.addWidget(self.tourRow)
         layout.addWidget(self.resetCamButton)
+        layout.addWidget(self.fitButton)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)
