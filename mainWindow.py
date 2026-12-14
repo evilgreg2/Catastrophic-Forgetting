@@ -115,6 +115,9 @@ class MainWindow(QMainWindow):
         row.addWidget(self.autoButton)
         self.tourRow.hide()
 
+        self.resetCamButton = QPushButton("Reset camera")
+        self.resetCamButton.clicked.connect(lambda: self.graphArea.resetCam())
+
         self.countLabel = QLabel("Nodes: 0\nConnections: 0")
 
         self.searchBox = QLineEdit()
@@ -333,6 +336,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.tourButton)
         layout.addWidget(self.tourRow)
+        layout.addWidget(self.resetCamButton)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)

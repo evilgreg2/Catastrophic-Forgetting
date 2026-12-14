@@ -270,6 +270,12 @@ class Graph3D(QWidget):
         # clipping planes follow the zoom, fixed ones made everything vanish when zoomed far in or out
         self.cam.node().getLens().setNearFar(self.dist * 0.01, self.dist * 10 + 20000)
 
+    # back to the angle and distance the camera starts with
+    def resetCam(self):
+        self.spin = 0
+        self.tilt = 30
+        self.glideCam((0, 0, 0), 1000)
+
     # glides the camera in front of a node, turning and tilting stay as they are
     def lookAtNode(self, name, dist=jumpDist):
         self.glideCam(worldPos(nodes[name]), dist)
