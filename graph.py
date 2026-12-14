@@ -33,6 +33,9 @@ walkSpeed = 0.4
 fitFill = 1.5
 jumpDist = 1500
 tourDist = 500
+glideBase = 500
+glidePerUnit = 0.4
+glideMax = 2000
 backdropStrength = 0.1
 
 
@@ -287,7 +290,9 @@ class Graph3D(QWidget):
             self.glide.stop()
         start = (self.tx, self.ty, self.tz, self.dist)
         end = (*pos, dist)
-        self.glide = QVariantAnimation(self, duration=500, startValue=0.0, endValue=1.0)
+        # far jumps take longer so you can follow where the camera is going
+        travel = math.dist(start[:3], pos) + abs(dist - self.dist)
+        self.glide = QVariantAnimation(self, duration=int(min(glideBase + travel * glidePerUnit, glideMax)), startValue=0.0, endValue=1.0)
         self.glide.setEasingCurve(QEasingCurve.InOutCubic)
         self.glide.valueChanged.connect(lambda t: self.glideTo(start, end, t))
         self.glide.start()
