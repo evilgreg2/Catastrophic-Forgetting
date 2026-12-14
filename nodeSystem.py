@@ -601,6 +601,7 @@ def drawNextLine():
 def appear(name):
     ball = balls[name]
     ball.setAlphaScale(0)
+    sizeBall(name, 0.01)
     ball.show()
     anim = QVariantAnimation(view3d)
     anim.setDuration(animTime(400))
@@ -625,12 +626,12 @@ def makeRing():
     return ring
 
 
-# quick pop, the dot grows a bit and settles back
+# the dot grows out of nothing, overshoots a bit and settles back
 def popNode(name):
     anim = QVariantAnimation(view3d)
-    anim.setDuration(animTime(300))
-    anim.setStartValue(1.0)
-    anim.setKeyValueAt(0.4, popGrow)
+    anim.setDuration(animTime(400))
+    anim.setStartValue(0.01)
+    anim.setKeyValueAt(0.6, popGrow)
     anim.setEndValue(1.0)
     anim.valueChanged.connect(lambda v: sizeBall(name, v))
     anim.finished.connect(lambda: popAnims.pop(name).deleteLater())
