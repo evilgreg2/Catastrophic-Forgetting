@@ -1,7 +1,7 @@
 import math
 
 from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
+from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 import compare
@@ -200,13 +200,20 @@ class MainWindow(QMainWindow):
     # shows the fact text next to the node the mouse is over
     def show_hover(self, name):
         self.hoverName = name
-        if name is None:
+        self.hoverFade.stop()
+        self.hoverFade.setStartValue(self.hoverTag.graphicsEffect().opacity())
+        self.hoverFade.setEndValue(0.0 if name is None else 1.0)
+        if name is not None:
+            self.hoverTag.setText(graph.factInfo[name]["text"])
+            self.hoverTag.adjustSize()
+            self.hoverTag.show()
+            self.place_hover()
+        self.hoverFade.start()
+
+    # the label only hides once it has faded out and nothing new is hovered
+    def finish_hover_fade(self):
+        if self.hoverName is None:
             self.hoverTag.hide()
-            return
-        self.hoverTag.setText(graph.factInfo[name]["text"])
-        self.hoverTag.adjustSize()
-        self.hoverTag.show()
-        self.place_hover()
 
     # the nodes drift, so the label has to follow its node every frame
     def place_hover(self):
@@ -302,6 +309,11 @@ class MainWindow(QMainWindow):
         self.hoverTag.setMaximumWidth(260)
         self.hoverTag.setStyleSheet("color: #e6e6e6; background-color: rgba(0, 0, 0, 200); border: 1px solid #3a3a3a; border-radius: 4px; padding: 4px 8px;")
         self.hoverTag.hide()
+        fade = QGraphicsOpacityEffect(self.hoverTag)
+        self.hoverTag.setGraphicsEffect(fade)
+        self.hoverFade = QPropertyAnimation(fade, b"opacity", self)
+        self.hoverFade.setDuration(150)
+        self.hoverFade.finished.connect(self.finish_hover_fade)
         self.hoverName = None
         nodeSystem.onHover = self.show_hover
         nodeSystem.onSelect = self.show_info

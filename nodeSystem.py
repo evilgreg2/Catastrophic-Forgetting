@@ -493,6 +493,7 @@ def clearGraph():
     hoverAnims.clear()
     hoverScale.clear()
     hoverName = None
+    onHover(None)
     for group in (appearAnims, popAnims, auraAnims):
         for a in group.values():
             a.stop()
