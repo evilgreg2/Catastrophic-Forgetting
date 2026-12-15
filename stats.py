@@ -6,7 +6,7 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
-from shared import FONT_BIG
+from shared import FONT_BIG, SPACE_LARGE
 
 forgetDrop = 20
 tourMin = 5
@@ -38,7 +38,7 @@ def makeStatsTab():
 
     tab = QWidget()
     layout = QVBoxLayout(tab)
-    layout.setSpacing(16)
+    layout.setSpacing(SPACE_LARGE)
     layout.addWidget(makeSection("Latest lesson", makeNumberCards(), summary))
     layout.addWidget(makeSection("Over time", makeForgettingChart(), caption, why))
     layout.addWidget(makeSection("Facts", makeTableFilter(), makeFactsTable()), 1)

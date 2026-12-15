@@ -9,7 +9,7 @@ import graph
 import nodeSystem
 import shared
 import stats
-from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
 
 
 # label on top, control under it
@@ -346,7 +346,7 @@ class MainWindow(QMainWindow):
         box = QWidget()
         layout = QVBoxLayout(box)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(4)
+        layout.setSpacing(SPACE_SMALL)
 
         title = QLabel("Node color is how sure the AI is, red means forgotten")
         title.setWordWrap(True)
@@ -356,7 +356,7 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout()
         for label, color in nodeSystem.legendColors():
             col = QVBoxLayout()
-            col.setSpacing(2)
+            col.setSpacing(SPACE_TINY)
             dot = QLabel()
             dot.setFixedSize(12, 12)
             dot.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #3a3a3a; border-radius: 6px;")
