@@ -1,0 +1,17 @@
+BG = "#000000"
+PANEL = "#141414"
+LINE = "#1c1c1c"
+RAISED = "#262626"
+RAISED_HOVER = "#333333"
+RAISED_PRESSED = "#404040"
+EDGE = "#3a3a3a"
+
+TEXT = "#e6e6e6"
+TEXT_SOFT = "#aaaaaa"
+MUTED = "#777777"
+DIM = "#555555"
+
+RED = "#c75d5d"
+GREEN = "#5daa78"
+AMBER = "#d0a85d"
+BLUE = "#6a9fd0"
