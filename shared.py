@@ -95,9 +95,11 @@ QTabBar::tab:hover { color: $TEXT; }
 QTableWidget { background-color: $BG; gridline-color: $LINE; border: none; selection-background-color: $RAISED; }
 QHeaderView::section { background-color: $PANEL; color: $MUTED; border: none; border-bottom: 1px solid $LINE; padding: 4px; }
 
-QPushButton { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 4px; padding: 6px; }
-QPushButton:hover { background-color: $RAISED_HOVER; }
-QPushButton:pressed, QPushButton:checked { background-color: $RAISED_PRESSED; }
+QPushButton { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 6px; padding: ${SPACE_MEDIUM}px; }
+QPushButton:hover { background-color: $RAISED_HOVER; border-color: $MUTED; }
+QPushButton:pressed { background-color: $RAISED_PRESSED; }
+QPushButton:checked { background-color: $RAISED_PRESSED; border-color: $TEXT; }
+QPushButton:focus { border-color: $MUTED; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
 QSpinBox, QDoubleSpinBox, QComboBox {
@@ -117,7 +119,7 @@ QSlider::groove:horizontal { background: $EDGE; height: 4px; border-radius: 2px;
 QSlider::sub-page:horizontal { background: $MUTED; border-radius: 2px; }
 QSlider::handle:horizontal { background: $TEXT; width: 12px; margin: -5px 0; border-radius: 6px; }
 QSlider::handle:horizontal:disabled { background: $DIM; }
-""").substitute(vars(colors))
+""").substitute(vars(colors), SPACE_SMALL=SPACE_SMALL, SPACE_MEDIUM=SPACE_MEDIUM)
 
 
 class Worker(QThread):
