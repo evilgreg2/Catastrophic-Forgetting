@@ -1,10 +1,13 @@
 import hashlib
 import urllib.request
 from pathlib import Path
+from string import Template
 
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QApplication
+
+import colors
 
 
 AI = None
@@ -61,49 +64,49 @@ WINDOW_SIZE = (1500, 900)
 SIDEBAR_WIDTH = 200
 PANEL_WIDTH = 260
 
-MAIN_STYLESHEET = """
-QMainWindow, QWidget#page { background-color: #000000; }
-QWidget { color: #e6e6e6; }
+MAIN_STYLESHEET = Template("""
+QMainWindow, QWidget#page { background-color: $BG; }
+QWidget { color: $TEXT; }
 QLabel { background: transparent; }
 
 QWidget#sidebar, QWidget#settingsContent, QScrollArea#settingsPanel,
-QScrollArea#settingsPanel QWidget#qt_scrollarea_viewport { background-color: #141414; }
+QScrollArea#settingsPanel QWidget#qt_scrollarea_viewport { background-color: $PANEL; }
 QScrollArea#settingsPanel { border: none; }
 
-QWidget#graphArea { background-color: #000000; border: 1px solid #1c1c1c; }
-QPlainTextEdit { background-color: #000000; color: #e6e6e6; border: none; }
+QWidget#graphArea { background-color: $BG; border: 1px solid $LINE; }
+QPlainTextEdit { background-color: $BG; color: $TEXT; border: none; }
 
-QTabWidget::pane { border: 1px solid #1c1c1c; background-color: #000000; top: -1px; }
-QTabBar::tab { background-color: #141414; color: #777777; padding: 6px 18px; border: 1px solid #1c1c1c; border-bottom: none; }
-QTabBar::tab:selected { background-color: #000000; color: #e6e6e6; }
-QTabBar::tab:hover { color: #e6e6e6; }
+QTabWidget::pane { border: 1px solid $LINE; background-color: $BG; top: -1px; }
+QTabBar::tab { background-color: $PANEL; color: $MUTED; padding: 6px 18px; border: 1px solid $LINE; border-bottom: none; }
+QTabBar::tab:selected { background-color: $BG; color: $TEXT; }
+QTabBar::tab:hover { color: $TEXT; }
 
-QTableWidget { background-color: #000000; gridline-color: #1c1c1c; border: none; selection-background-color: #262626; }
-QHeaderView::section { background-color: #141414; color: #777777; border: none; border-bottom: 1px solid #1c1c1c; padding: 4px; }
+QTableWidget { background-color: $BG; gridline-color: $LINE; border: none; selection-background-color: $RAISED; }
+QHeaderView::section { background-color: $PANEL; color: $MUTED; border: none; border-bottom: 1px solid $LINE; padding: 4px; }
 
-QPushButton { background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 6px; }
-QPushButton:hover { background-color: #333333; }
-QPushButton:pressed, QPushButton:checked { background-color: #404040; }
-QPushButton:disabled { background-color: #1c1c1c; color: #777777; }
+QPushButton { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 4px; padding: 6px; }
+QPushButton:hover { background-color: $RAISED_HOVER; }
+QPushButton:pressed, QPushButton:checked { background-color: $RAISED_PRESSED; }
+QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
 QSpinBox, QDoubleSpinBox, QComboBox {
-    background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 3px;
+    background-color: $RAISED; border: 1px solid $EDGE; border-radius: 4px; padding: 3px;
 }
-QLineEdit { background-color: #262626; border: 1px solid #3a3a3a; border-radius: 4px; padding: 6px; }
-QLineEdit:focus { border: 1px solid #777777; }
+QLineEdit { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 4px; padding: 6px; }
+QLineEdit:focus { border: 1px solid $MUTED; }
 QComboBox QAbstractItemView {
-    background-color: #1c1c1c; border: 1px solid #3a3a3a; selection-background-color: #404040;
+    background-color: $LINE; border: 1px solid $EDGE; selection-background-color: $RAISED_PRESSED;
 }
 
-QScrollBar:vertical { background: #141414; width: 10px; }
-QScrollBar::handle:vertical { background: #3a3a3a; border-radius: 5px; min-height: 20px; }
+QScrollBar:vertical { background: $PANEL; width: 10px; }
+QScrollBar::handle:vertical { background: $EDGE; border-radius: 5px; min-height: 20px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 
-QSlider::groove:horizontal { background: #3a3a3a; height: 4px; border-radius: 2px; }
-QSlider::sub-page:horizontal { background: #777777; border-radius: 2px; }
-QSlider::handle:horizontal { background: #e6e6e6; width: 12px; margin: -5px 0; border-radius: 6px; }
-QSlider::handle:horizontal:disabled { background: #555555; }
-"""
+QSlider::groove:horizontal { background: $EDGE; height: 4px; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: $MUTED; border-radius: 2px; }
+QSlider::handle:horizontal { background: $TEXT; width: 12px; margin: -5px 0; border-radius: 6px; }
+QSlider::handle:horizontal:disabled { background: $DIM; }
+""").substitute(vars(colors))
 
 
 class Worker(QThread):
