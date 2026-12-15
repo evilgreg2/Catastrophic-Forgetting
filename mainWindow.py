@@ -9,7 +9,7 @@ import graph
 import nodeSystem
 import shared
 import stats
-from shared import MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, WINDOW_SIZE, Worker
 
 
 # label on top, control under it
@@ -164,9 +164,9 @@ class MainWindow(QMainWindow):
         dropped = now < before
         color = "#c75d5d" if dropped else "#5daa78"
         self.story = (f"Fact {self.tourIdx + 1} of {len(self.tour)}<br><br>{graph.factInfo[name]['text']}<br><br>"
-                      f'<span style="font-size: 20px; color: {color};">{before:.0f}% → {now:.0f}%</span>')
+                      f'<span style="font-size: {FONT_LARGE}px; color: {color};">{before:.0f}% → {now:.0f}%</span>')
         self.changeTag.setText(f"{'−' if dropped else '+'}{abs(now - before):.0f}%")
-        self.changeTag.setStyleSheet(f"color: {color}; font-size: 16px; background-color: rgba(0, 0, 0, 170); border-radius: 4px; padding: 2px 6px;")
+        self.changeTag.setStyleSheet(f"color: {color}; font-size: {FONT_HEADING}px; background-color: rgba(0, 0, 0, 170); border-radius: 4px; padding: 2px 6px;")
         self.changeTag.adjustSize()
         nodeSystem.pulseNodes({name}, nodeSystem.forgottenRed if dropped else nodeSystem.gainGreen)
         self.graphArea.lookAtNode(name, graph.tourDist)
@@ -361,7 +361,7 @@ class MainWindow(QMainWindow):
             dot.setFixedSize(12, 12)
             dot.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #3a3a3a; border-radius: 6px;")
             text = QLabel(label)
-            text.setStyleSheet("color: #777777; font-size: 10px;")
+            text.setStyleSheet(f"color: #777777; font-size: {FONT_SMALL}px;")
             col.addWidget(dot, 0, Qt.AlignHCenter)
             col.addWidget(text, 0, Qt.AlignHCenter)
             row.addLayout(col)

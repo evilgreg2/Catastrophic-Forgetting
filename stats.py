@@ -6,6 +6,7 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
+from shared import FONT_BIG
 
 forgetDrop = 20
 tourMin = 5
@@ -290,7 +291,7 @@ def makeNumberCards():
         card.setStyleSheet("background-color: #141414;")
         box = QVBoxLayout(card)
         numbers[key] = QLabel("-")
-        numbers[key].setStyleSheet("font-size: 30px;")
+        numbers[key].setStyleSheet(f"font-size: {FONT_BIG}px;")
         caption = QLabel(title)
         caption.setStyleSheet("color: #777777;")
         box.addWidget(numbers[key])
@@ -311,7 +312,7 @@ def updateNumberCards(stats):
     for key, text in shown.items():
         numbers[key].setText(text)
     red = shown["forgotten"] not in ("-", "0")
-    numbers["forgotten"].setStyleSheet("font-size: 30px; color: #c75d5d;" if red else "font-size: 30px;")
+    numbers["forgotten"].setStyleSheet(f"font-size: {FONT_BIG}px; color: #c75d5d;" if red else f"font-size: {FONT_BIG}px;")
 
 
 # one line about how the first lesson's facts are holding up

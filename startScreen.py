@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWi
 import graph
 import shared
 from mainWindow import MainWindow
-from shared import WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_TITLE, WINDOW_SIZE, Worker
 
 
 NODE_COUNT = 70
@@ -106,7 +106,7 @@ class StartButton(QPushButton):
     # text size starts at 20 and has an animation for the hover grow
     def __init__(self, text):
         super().__init__(text)
-        self.normalSize = 20
+        self.normalSize = FONT_LARGE
         self.grow = QPropertyAnimation(self, b"textSize")
         self.grow.setDuration(120)
         self.setTextSize(self.normalSize)
@@ -179,10 +179,10 @@ class StartWindow(QMainWindow):
             QPushButton:disabled { background-color: #1c1c1c; color: #777777; }
         """)
         self.titleText = QLabel("Recall")
-        self.titleText.setStyleSheet("font-size: 48px; font-weight: 300; letter-spacing: 4px; color: white;")
+        self.titleText.setStyleSheet(f"font-size: {FONT_TITLE}px; font-weight: 300; letter-spacing: 4px; color: white;")
         self.titleText.setAlignment(Qt.AlignCenter)
         self.subtitleText = QLabel("Local AI Model Learning and Forgetting Visualizer")
-        self.subtitleText.setStyleSheet("font-size: 16px; letter-spacing: 2px; color: #aaaaaa;")
+        self.subtitleText.setStyleSheet(f"font-size: {FONT_HEADING}px; letter-spacing: 2px; color: #aaaaaa;")
         self.subtitleText.setAlignment(Qt.AlignCenter)
 
         layout = QVBoxLayout()
