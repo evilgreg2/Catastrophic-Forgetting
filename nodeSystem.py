@@ -19,6 +19,7 @@ lineWidths = {}
 scene3d = None
 view3d = None
 onSelect = None
+onHover = lambda name: None
 haloSize = 4
 glowStrength = 0.6
 hoverGrow = 1.2
@@ -384,6 +385,7 @@ def hoverNode(name):
     hoverName = name
     if name is not None:
         growBall(name, hoverGrow)
+    onHover(name)
 
 
 def hoverRay(ray):

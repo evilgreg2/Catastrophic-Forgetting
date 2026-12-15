@@ -197,8 +197,30 @@ class MainWindow(QMainWindow):
             mid = [(x + y) / 2 for x, y in zip(a, b)]
             self.graphArea.glideCam(mid, max(graph.tourDist, math.dist(a, b) * 1.5))
 
+    # shows the fact text next to the node the mouse is over
+    def show_hover(self, name):
+        self.hoverName = name
+        if name is None:
+            self.hoverTag.hide()
+            return
+        self.hoverTag.setText(graph.factInfo[name]["text"])
+        self.hoverTag.adjustSize()
+        self.hoverTag.show()
+        self.place_hover()
+
+    # the nodes drift, so the label has to follow its node every frame
+    def place_hover(self):
+        if self.hoverName is None:
+            return
+        pos = nodeSystem.screenPos(self.hoverName)
+        self.hoverTag.setVisible(pos is not None)
+        if pos:
+            x = min(int(pos[0]) + 20, self.graphArea.width() - self.hoverTag.width())
+            self.hoverTag.move(x, int(pos[1]) - self.hoverTag.height() // 2)
+
     # keeps the change label next to the fact the walkthrough is on, it hides when the fact is off screen
     def place_tag(self):
+        self.place_hover()
         if not self.tourButton.isChecked() or self.tourIdx == len(self.tour):
             return
         pos = nodeSystem.screenPos(self.tour[self.tourIdx])
@@ -275,6 +297,13 @@ class MainWindow(QMainWindow):
         self.graphArea.installEventFilter(self)
         self.changeTag = QLabel(self.graphArea)
         self.changeTag.hide()
+        self.hoverTag = QLabel(self.graphArea)
+        self.hoverTag.setWordWrap(True)
+        self.hoverTag.setMaximumWidth(260)
+        self.hoverTag.setStyleSheet("color: #e6e6e6; background-color: rgba(0, 0, 0, 200); border: 1px solid #3a3a3a; border-radius: 4px; padding: 4px 8px;")
+        self.hoverTag.hide()
+        self.hoverName = None
+        nodeSystem.onHover = self.show_hover
         nodeSystem.onSelect = self.show_info
         self.searchBox.textChanged.connect(self.show_matches)
         nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
