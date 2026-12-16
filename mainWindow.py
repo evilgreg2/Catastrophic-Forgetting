@@ -395,9 +395,19 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.speedSlider)
         layout.addWidget(self.historyLabel)
         layout.addWidget(self.historySlider)
-        layout.addWidget(self.restartButton)
-        layout.addWidget(self.runButton)
+        layout.addWidget(self.make_section(self.restartButton, self.runButton))
         return sidebar
+
+    # a group of controls with a thin line above it
+    def make_section(self, *widgets):
+        box = QWidget()
+        box.setObjectName("section")
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, SPACE_MEDIUM, 0, 0)
+        layout.setSpacing(SPACE_SMALL)
+        for widget in widgets:
+            layout.addWidget(widget)
+        return box
 
     # the settings panel that slides out next to the sidebar, starts closed
     def build_settings_panel(self):
