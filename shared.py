@@ -93,8 +93,9 @@ QTabBar::tab { background-color: $BG; color: $MUTED; padding: ${SPACE_MEDIUM}px 
 QTabBar::tab:selected { color: $TEXT; border-bottom: 2px solid $TEXT; }
 QTabBar::tab:hover { color: $TEXT; }
 
-QTableWidget { background-color: $BG; gridline-color: $LINE; border: none; selection-background-color: $RAISED; }
-QHeaderView::section { background-color: $PANEL; color: $MUTED; border: none; border-bottom: 1px solid $LINE; padding: 4px; }
+QTableWidget { background-color: $BG; gridline-color: $LINE; border: none; selection-background-color: $RAISED; selection-color: $TEXT; }
+QTableWidget::item { padding: ${SPACE_SMALL}px ${SPACE_MEDIUM}px; }
+QHeaderView::section { background-color: $PANEL; color: $MUTED; border: none; border-bottom: 1px solid $LINE; padding: ${SPACE_MEDIUM}px; }
 
 QPushButton { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 6px; padding: ${SPACE_MEDIUM}px; }
 QPushButton:hover { background-color: $RAISED_HOVER; border-color: $MUTED; }
