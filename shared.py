@@ -3,8 +3,8 @@ import urllib.request
 from pathlib import Path
 from string import Template
 
-from PySide6.QtCore import QThread, Signal
-from PySide6.QtGui import QFont, QFontDatabase
+from PySide6.QtCore import QPointF, QThread, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QApplication
 
 import colors
@@ -46,6 +46,27 @@ def loadAll():
         note = f"Couldn't download the font ({err}), using the default one"
     loadAI()
     return note
+
+
+# three linked dots on a dark square, the same look as the web in the graph
+def appIcon():
+    pix = QPixmap(64, 64)
+    pix.fill(Qt.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(colors.PANEL))
+    p.drawRoundedRect(0, 0, 64, 64, 14, 14)
+    dots = [QPointF(18, 44), QPointF(32, 18), QPointF(48, 40)]
+    p.setPen(QPen(QColor(colors.MUTED), 3))
+    p.drawLine(dots[0], dots[1])
+    p.drawLine(dots[1], dots[2])
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(colors.TEXT))
+    for dot in dots:
+        p.drawEllipse(dot, 6, 6)
+    p.end()
+    return QIcon(pix)
 
 
 # sets the app font once the file exists

@@ -143,6 +143,7 @@ class StartWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.resize(*WINDOW_SIZE)
+        self.setWindowTitle("Recall")
 
         self.create_UI()
         self.startButton.clicked.connect(self.open_main_window)

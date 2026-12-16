@@ -10,6 +10,7 @@ from startScreen import StartWindow
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     shared.useFont()
+    app.setWindowIcon(shared.appIcon())
     window = StartWindow()
     window.show()
     code = app.exec()
