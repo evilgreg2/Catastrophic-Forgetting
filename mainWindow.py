@@ -9,7 +9,7 @@ import graph
 import nodeSystem
 import shared
 import stats
-from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
 
 
 # label on top, control under it
@@ -378,6 +378,8 @@ class MainWindow(QMainWindow):
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(SIDEBAR_WIDTH)
         layout = QVBoxLayout(sidebar)
+        layout.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
+        layout.setSpacing(SPACE_MEDIUM)
 
         layout.addWidget(self.settingsButton)
         layout.addWidget(self.searchBox)

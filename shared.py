@@ -82,6 +82,7 @@ QLabel { background: transparent; }
 
 QWidget#sidebar, QWidget#settingsContent, QScrollArea#settingsPanel,
 QScrollArea#settingsPanel QWidget#qt_scrollarea_viewport { background-color: $PANEL; }
+QWidget#sidebar { border: 1px solid $LINE; border-radius: 6px; }
 QScrollArea#settingsPanel { border: none; }
 
 QWidget#graphArea { background-color: $BG; border: 1px solid $LINE; }
