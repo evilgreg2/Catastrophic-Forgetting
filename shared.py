@@ -86,7 +86,7 @@ QWidget#sidebar { border: 1px solid $LINE; border-radius: 6px; }
 QScrollArea#settingsPanel { border: none; }
 
 QWidget#graphArea { background-color: $BG; border: 1px solid $LINE; }
-QPlainTextEdit { background-color: $BG; color: $TEXT; border: none; }
+QPlainTextEdit { background-color: $BG; color: $TEXT_SOFT; border: none; border-top: 1px solid $LINE; padding: ${SPACE_MEDIUM}px; font-family: monospace; }
 
 QTabWidget::pane { border: 1px solid $LINE; background-color: $BG; top: -1px; }
 QTabBar::tab { background-color: $BG; color: $MUTED; padding: ${SPACE_MEDIUM}px 20px; margin-right: ${SPACE_SMALL}px; border: none; border-bottom: 2px solid transparent; }
