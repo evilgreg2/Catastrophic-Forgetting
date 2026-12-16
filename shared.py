@@ -88,8 +88,8 @@ QWidget#graphArea { background-color: $BG; border: 1px solid $LINE; }
 QPlainTextEdit { background-color: $BG; color: $TEXT; border: none; }
 
 QTabWidget::pane { border: 1px solid $LINE; background-color: $BG; top: -1px; }
-QTabBar::tab { background-color: $PANEL; color: $MUTED; padding: 6px 18px; border: 1px solid $LINE; border-bottom: none; }
-QTabBar::tab:selected { background-color: $BG; color: $TEXT; }
+QTabBar::tab { background-color: $BG; color: $MUTED; padding: ${SPACE_MEDIUM}px 20px; margin-right: ${SPACE_SMALL}px; border: none; border-bottom: 2px solid transparent; }
+QTabBar::tab:selected { color: $TEXT; border-bottom: 2px solid $TEXT; }
 QTabBar::tab:hover { color: $TEXT; }
 
 QTableWidget { background-color: $BG; gridline-color: $LINE; border: none; selection-background-color: $RAISED; }
