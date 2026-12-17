@@ -385,14 +385,10 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
-        layout.addWidget(self.tourButton)
-        layout.addWidget(self.tourRow)
-        layout.addWidget(self.resetCamButton)
-        layout.addWidget(self.fitButton)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.speedLabel)
-        layout.addWidget(self.speedSlider)
+        layout.addWidget(self.make_section(self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
+                                           self.speedLabel, self.speedSlider))
         layout.addWidget(self.make_section(self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section(self.restartButton, self.runButton))
         return sidebar

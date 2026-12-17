@@ -216,6 +216,7 @@ def makeFactsTable():
     table.verticalHeader().hide()
     table.setEditTriggers(QTableWidget.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectRows)
+    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
     table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
     table.setSortingEnabled(True)
     table.sortByColumn(3, Qt.AscendingOrder)
