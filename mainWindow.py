@@ -4,12 +4,20 @@ from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, Qt, QTimer,
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
+import colors
 import compare
 import graph
 import nodeSystem
 import shared
 import stats
 from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
+
+
+# small muted title for a group of controls
+def heading(text):
+    label = QLabel(text)
+    label.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
+    return label
 
 
 # label on top, control under it
@@ -387,19 +395,20 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.make_section(self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
-                                           self.speedLabel, self.speedSlider))
-        layout.addWidget(self.make_section(self.historyLabel, self.historySlider))
-        layout.addWidget(self.make_section(self.restartButton, self.runButton))
+        layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
+                                                    self.speedLabel, self.speedSlider))
+        layout.addWidget(self.make_section("History", self.historyLabel, self.historySlider))
+        layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
         return sidebar
 
-    # a group of controls with a thin line above it
-    def make_section(self, *widgets):
+    # a titled group of controls with a thin line above it
+    def make_section(self, title, *widgets):
         box = QWidget()
         box.setObjectName("section")
         layout = QVBoxLayout(box)
         layout.setContentsMargins(0, SPACE_MEDIUM, 0, 0)
         layout.setSpacing(SPACE_SMALL)
+        layout.addWidget(heading(title))
         for widget in widgets:
             layout.addWidget(widget)
         return box
