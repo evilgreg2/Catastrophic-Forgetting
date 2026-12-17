@@ -127,6 +127,9 @@ QPushButton:focus { border-color: $MUTED; }
 QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
+QStatusBar { background-color: $PANEL; color: $MUTED; border-top: 1px solid $LINE; }
+QStatusBar::item { border: none; }
+
 QSpinBox, QDoubleSpinBox, QComboBox {
     background-color: $RAISED; border: 1px solid $EDGE; border-radius: 4px; padding: 3px;
 }

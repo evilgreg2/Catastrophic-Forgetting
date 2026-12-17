@@ -61,6 +61,9 @@ class MainWindow(QMainWindow):
         self.modelBox.currentTextChanged.connect(self.sync_buttons)
         self.seedBox.valueChanged.connect(self.sync_buttons)
 
+        self.runStatus = QLabel()
+        self.statusBar().addWidget(self.runStatus)
+
         self.restart_training()
 
     # makes all the settings boxes and buttons, they get placed in the build functions
@@ -477,6 +480,15 @@ class MainWindow(QMainWindow):
         self.foldButton.setText("Show" if folded else "Hide")
         self.log.setVisible(not folded)
 
+    # which model and method is loaded and how far along it is, taken from the loaded run and not from the settings boxes
+    def show_run_status(self):
+        run = self.experiment
+        if run is None:
+            self.runStatus.setText("Loading the model...")
+            return
+        self.runStatus.setText(f"{run.model_name}, {run.method}, seed {run.seed}, "
+                               f"lesson {run.lesson} of {shared.AI.N_LESSONS}")
+
     # adds a line to the terminal log
     def show_message(self, text):
         self.log.appendPlainText(text)
@@ -527,6 +539,7 @@ class MainWindow(QMainWindow):
         self.historySlider.setMaximum(len(graph.history) - 1)
         self.historySlider.setValue(self.historySlider.maximum())
         self.refresh_compare()
+        self.show_run_status()
 
         # nothing left to run after the last lesson
         if result["lesson"] >= shared.AI.N_LESSONS:
@@ -552,6 +565,7 @@ class MainWindow(QMainWindow):
         model = self.modelBox.currentText()
         method = self.methodBox.currentText()
         self.experiment = None
+        self.show_run_status()
         self.tourButton.setChecked(False)
         self.tourButton.hide()
         self.runButton.show()
@@ -574,6 +588,7 @@ class MainWindow(QMainWindow):
     def on_experiment_loaded(self, experiment):
         self.experiment = experiment
         experiment.progress = self.progress.emit
+        self.show_run_status()
         self.show_message(f"Ready on {experiment.device.upper()}: {experiment.model_name}, "
                           f"{experiment.method}, seed {experiment.seed}.")
         self.show_message(shared.AI.METHOD_TIPS[experiment.method])
