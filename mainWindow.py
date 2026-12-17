@@ -339,7 +339,15 @@ class MainWindow(QMainWindow):
 
 
         self.terminalLabel = QLabel(" Terminal ")
-        layout.addWidget(self.terminalLabel)
+        self.foldButton = QPushButton("Hide")
+        self.foldButton.setObjectName("fold")
+        self.foldButton.setCheckable(True)
+        self.foldButton.toggled.connect(self.fold_terminal)
+        header = QHBoxLayout()
+        header.addWidget(self.terminalLabel)
+        header.addStretch()
+        header.addWidget(self.foldButton)
+        layout.addLayout(header)
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -463,6 +471,11 @@ class MainWindow(QMainWindow):
         self.panelAnimation.setStartValue(self.panelAnimation.targetObject().maximumWidth())
         self.panelAnimation.setEndValue(PANEL_WIDTH if opening else 0)
         self.panelAnimation.start()
+
+    # hides the log so the graph gets its space back
+    def fold_terminal(self, folded):
+        self.foldButton.setText("Show" if folded else "Hide")
+        self.log.setVisible(not folded)
 
     # adds a line to the terminal log
     def show_message(self, text):

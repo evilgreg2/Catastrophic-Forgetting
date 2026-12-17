@@ -124,6 +124,7 @@ QPushButton:hover { background-color: $RAISED_HOVER; border-color: $MUTED; }
 QPushButton:pressed { background-color: $RAISED_PRESSED; }
 QPushButton:checked { background-color: $RAISED_PRESSED; border-color: $TEXT; }
 QPushButton:focus { border-color: $MUTED; }
+QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
 QSpinBox, QDoubleSpinBox, QComboBox {
@@ -143,7 +144,7 @@ QSlider::groove:horizontal { background: $EDGE; height: 4px; border-radius: 2px;
 QSlider::sub-page:horizontal { background: $MUTED; border-radius: 2px; }
 QSlider::handle:horizontal { background: $TEXT; width: 12px; margin: -5px 0; border-radius: 6px; }
 QSlider::handle:horizontal:disabled { background: $DIM; }
-""").substitute(vars(colors), SPACE_SMALL=SPACE_SMALL, SPACE_MEDIUM=SPACE_MEDIUM)
+""").substitute(vars(colors), SPACE_TINY=SPACE_TINY, SPACE_SMALL=SPACE_SMALL, SPACE_MEDIUM=SPACE_MEDIUM)
 
 
 class Worker(QThread):
