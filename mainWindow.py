@@ -24,6 +24,7 @@ def heading(text):
 def add_setting(layout, label_text, widget):
     layout.addWidget(QLabel(label_text))
     layout.addWidget(widget)
+    layout.addSpacing(SPACE_MEDIUM)
 
 
 class MainWindow(QMainWindow):
@@ -419,6 +420,8 @@ class MainWindow(QMainWindow):
         container.setObjectName("settingsContent")
         container.setFixedWidth(PANEL_WIDTH)
         layout = QVBoxLayout(container)
+        layout.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
+        layout.setSpacing(SPACE_SMALL)
 
         add_setting(layout, "Learning Rate", self.learningRateBox)
         add_setting(layout, "Random Seed", self.seedBox)
