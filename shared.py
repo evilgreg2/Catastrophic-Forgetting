@@ -103,6 +103,8 @@ QLabel { background: transparent; }
 
 QWidget#sidebar, QWidget#settingsContent, QScrollArea#settingsPanel,
 QScrollArea#settingsPanel QWidget#qt_scrollarea_viewport { background-color: $PANEL; }
+QScrollArea#sidebarScroll, QScrollArea#sidebarScroll QWidget#qt_scrollarea_viewport { background: transparent; border: none; }
+QScrollArea#statsScroll, QScrollArea#statsScroll QWidget#qt_scrollarea_viewport { background-color: $BG; border: none; }
 QWidget#sidebar { border: 1px solid $LINE; border-radius: 6px; }
 QWidget#section { border-top: 1px solid $LINE; }
 QScrollArea#settingsPanel { border: none; }
@@ -127,7 +129,7 @@ QPushButton:focus { border-color: $MUTED; }
 QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
-QStatusBar { background-color: $PANEL; color: $MUTED; border-top: 1px solid $LINE; }
+QStatusBar { background-color: $PANEL; color: $MUTED; border-top: 1px solid $LINE; padding-left: ${SPACE_MEDIUM}px; }
 QStatusBar::item { border: none; }
 
 QSpinBox, QDoubleSpinBox, QComboBox {

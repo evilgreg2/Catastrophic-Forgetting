@@ -3,7 +3,7 @@ import csv
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import graph
 from shared import FONT_BIG, SPACE_LARGE
@@ -42,7 +42,14 @@ def makeStatsTab():
     layout.addWidget(makeSection("Latest lesson", makeNumberCards(), summary))
     layout.addWidget(makeSection("Over time", makeForgettingChart(), caption, why))
     layout.addWidget(makeSection("Facts", makeTableFilter(), makeFactsTable()), 1)
-    return tab
+
+    # the page is taller than a small window, so it scrolls
+    scroll = QScrollArea()
+    scroll.setObjectName("statsScroll")
+    scroll.setWidget(tab)
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QScrollArea.NoFrame)
+    return scroll
 
 
 # works out how sure the AI is of new and old facts after each lesson and which old facts dropped a lot

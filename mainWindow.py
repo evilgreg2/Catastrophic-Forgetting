@@ -311,6 +311,7 @@ class MainWindow(QMainWindow):
 
         self.graphArea = graph.Graph3D()
         self.graphArea.setObjectName("graphArea")
+        self.graphArea.setMinimumSize(300, 200)
         self.graphArea.moved.connect(nodeSystem.hoverRay)
         self.graphArea.timer.timeout.connect(self.place_tag)
         self.graphArea.installEventFilter(self)
@@ -354,6 +355,7 @@ class MainWindow(QMainWindow):
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
+        self.log.setMinimumHeight(60)
         layout.addWidget(self.log, 1)
 
         return layout
@@ -396,7 +398,6 @@ class MainWindow(QMainWindow):
 
         sidebar = QWidget()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(SIDEBAR_WIDTH)
         layout = QVBoxLayout(sidebar)
         layout.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
         layout.setSpacing(SPACE_MEDIUM)
@@ -409,7 +410,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.build_legend())
         layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
                                                     self.speedLabel, self.speedSlider))
-        layout.addWidget(self.make_section("History", self.historyLabel, self.historySlider))
+        layout.addWidget(self.make_section("Past lessons", self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
         return sidebar
 
@@ -457,7 +458,15 @@ class MainWindow(QMainWindow):
         central = QWidget()
         central.setObjectName("page")
         row = QHBoxLayout(central)
-        row.addWidget(sidebar)
+        # the sidebar scrolls when the window is too short to fit all of it
+        sidebar_scroll = QScrollArea()
+        sidebar_scroll.setObjectName("sidebarScroll")
+        sidebar_scroll.setWidget(sidebar)
+        sidebar_scroll.setWidgetResizable(True)
+        sidebar_scroll.setFixedWidth(SIDEBAR_WIDTH)
+        sidebar_scroll.setFrameShape(QScrollArea.NoFrame)
+        sidebar_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        row.addWidget(sidebar_scroll)
         row.addWidget(settings_panel)
         row.addLayout(graph_layout, 1)
         self.setCentralWidget(central)
