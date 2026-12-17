@@ -423,11 +423,13 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
         layout.setSpacing(SPACE_SMALL)
 
+        layout.addWidget(heading("Training"))
         add_setting(layout, "Learning Rate", self.learningRateBox)
-        add_setting(layout, "Random Seed", self.seedBox)
         add_setting(layout, "Epochs Per Run", self.epochsBox)
-        add_setting(layout, "Learning Method", self.methodBox)
+        layout.addWidget(heading("Model"))
         add_setting(layout, "Model", self.modelBox)
+        add_setting(layout, "Learning Method", self.methodBox)
+        add_setting(layout, "Random Seed", self.seedBox)
         layout.addStretch()
 
         scroll_area = QScrollArea()
