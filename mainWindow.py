@@ -393,8 +393,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.build_legend())
         layout.addWidget(self.speedLabel)
         layout.addWidget(self.speedSlider)
-        layout.addWidget(self.historyLabel)
-        layout.addWidget(self.historySlider)
+        layout.addWidget(self.make_section(self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section(self.restartButton, self.runButton))
         return sidebar
 

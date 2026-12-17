@@ -40,7 +40,8 @@ def loadRuns():
         for row in csv.DictReader(fh):
             if row["run_id"] <= cutoff:
                 continue
-            if row["finished"] == "True":
+            # files saved before the finished column existed count a run as finished once it reached the last lesson
+            if row.get("finished", int(row["lesson"]) >= shared.AI.N_LESSONS) in (True, "True"):
                 finished.add(row["run_id"])
             run = runs.setdefault((row["model"], row["method"], row["run_id"]), {})
             facts = run.setdefault(int(row["lesson"]), {})
