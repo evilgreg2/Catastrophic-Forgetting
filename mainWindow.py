@@ -106,7 +106,10 @@ class MainWindow(QMainWindow):
 
         self.tourButton = QPushButton("Walk through what changed")
         self.tourButton.setCheckable(True)
-        self.tourButton.hide()
+        self.tourNote = QLabel("Flies to each older fact that changed and shows how sure the AI was before and after, and why it moved.")
+        self.tourNote.setWordWrap(True)
+        self.tourNote.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
+        self.show_tour_button(False)
         self.tourButton.toggled.connect(self.toggle_tour)
 
         self.whyButton = QPushButton("Why?")
@@ -145,6 +148,11 @@ class MainWindow(QMainWindow):
 
 
 
+
+    # the button and the line explaining it show up together
+    def show_tour_button(self, shown):
+        self.tourButton.setVisible(shown)
+        self.tourNote.setVisible(shown)
 
     # starts or ends the walk through the facts that changed in the latest lesson
     def toggle_tour(self, on):
@@ -413,7 +421,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
+        layout.addWidget(self.make_section("View", self.tourButton, self.tourNote, self.tourRow, self.resetCamButton, self.fitButton,
                                                     self.speedLabel, self.speedSlider))
         layout.addWidget(self.make_section("Past lessons", self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
@@ -547,7 +555,7 @@ class MainWindow(QMainWindow):
         else:
             self.lessonText = f"Lesson {lesson} is done. None of the older facts moved more than {stats.tourMin} points."
         self.story = self.lessonText
-        self.tourButton.show()
+        self.show_tour_button(True)
         nodeSystem.selectNode(None)
 
         self.historySlider.setMaximum(len(graph.history) - 1)
@@ -581,7 +589,7 @@ class MainWindow(QMainWindow):
         self.experiment = None
         self.show_run_status()
         self.tourButton.setChecked(False)
-        self.tourButton.hide()
+        self.show_tour_button(False)
         self.runButton.show()
         self.log.clear()
         self.searchBox.clear()
@@ -615,7 +623,7 @@ class MainWindow(QMainWindow):
             self.show_message("The model isn't loaded yet.")
             return
         self.tourButton.setChecked(False)
-        self.tourButton.hide()
+        self.show_tour_button(False)
         self.show_message(f"Teaching lesson {self.experiment.lesson + 1}...")
         self.start_task(self.experiment.teach_next_lesson, self.show_lesson_result,
                         self.learningRateBox.value(), self.epochsBox.value())
