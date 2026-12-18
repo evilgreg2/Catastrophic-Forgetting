@@ -227,7 +227,7 @@ class Experiment:
     # trains on the next lesson, scores every fact and saves the results
     def teach_next_lesson(self, lr, epochs):
         if self.lesson >= N_LESSONS:
-            raise ValueError("All lessons are done. Press Apply Changes to start a new experiment.")
+            raise ValueError("All lessons are done. Press Start over to begin again.")
         self.lesson += 1
         new = [f for f in self.facts if f["lesson"] == self.lesson]
         old = list(self.taught)

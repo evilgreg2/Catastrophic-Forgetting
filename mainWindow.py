@@ -88,7 +88,7 @@ class MainWindow(QMainWindow):
         self.modelBox = QComboBox()
         self.modelBox.addItems(list(shared.AI.MODELS))
 
-        self.restartButton = QPushButton("Restart Training")
+        self.restartButton = QPushButton("Start over")
         self.runButton = QPushButton("Teach next lesson")
 
         self.historyLabel = QLabel("History 0/0")
@@ -553,7 +553,7 @@ class MainWindow(QMainWindow):
         # nothing left to run after the last lesson
         if result["lesson"] >= shared.AI.N_LESSONS:
             self.runButton.hide()
-            self.show_message("Training has finished. Press Restart Training to go again.")
+            self.show_message("Training has finished. Press Start over to go again.")
 
     # the slider goes in tenths so 10 is normal speed, this updates the label and the animations
     def show_speed(self, value):
@@ -649,4 +649,4 @@ class MainWindow(QMainWindow):
             self.modelBox.currentText(), self.methodBox.currentText(), self.seedBox.value())
         self.runButton.setEnabled(not self.busy and not stale)
         self.restartButton.setEnabled(not self.busy)
-        self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Restart Training")
+        self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Start over")
