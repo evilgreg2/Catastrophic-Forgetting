@@ -388,6 +388,11 @@ class MainWindow(QMainWindow):
             col.addWidget(text, 0, Qt.AlignHCenter)
             row.addLayout(col)
         layout.addLayout(row)
+
+        reading = QLabel("Higher nodes are more sure. A line joins facts that share a name, and a stronger line means one fact leans on the other.")
+        reading.setWordWrap(True)
+        reading.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
+        layout.addWidget(reading)
         return box
 
     # settings button and node info on top, history slider and run buttons on the bottom
