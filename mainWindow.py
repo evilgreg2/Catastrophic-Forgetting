@@ -436,12 +436,12 @@ class MainWindow(QMainWindow):
         layout.setSpacing(SPACE_SMALL)
 
         layout.addWidget(heading("Training"))
-        add_setting(layout, "Learning Rate", self.learningRateBox)
-        add_setting(layout, "Epochs Per Run", self.epochsBox)
+        add_setting(layout, "How fast it learns", self.learningRateBox)
+        add_setting(layout, "Practice rounds per lesson", self.epochsBox)
         layout.addWidget(heading("Model"))
-        add_setting(layout, "Model", self.modelBox)
-        add_setting(layout, "Learning Method", self.methodBox)
-        add_setting(layout, "Random Seed", self.seedBox)
+        add_setting(layout, "AI model", self.modelBox)
+        add_setting(layout, "Way of learning", self.methodBox)
+        add_setting(layout, "Seed (same number, same facts)", self.seedBox)
         layout.addStretch()
 
         scroll_area = QScrollArea()
