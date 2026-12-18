@@ -26,7 +26,7 @@ onFactClick = None
 # the page that explains what the AI learned and forgot
 def makeStatsTab():
     global summary
-    summary = QLabel("Run a session to see what the AI learned and forgot.")
+    summary = QLabel("Teach a lesson to see what the AI learned and forgot.")
     summary.setWordWrap(True)
     why = QLabel("Why does it forget? The AI learns by nudging its numbers a little. Every new lesson nudges them to fit the new facts, "
                  "which can overwrite the numbers that held older facts. That is called catastrophic forgetting.")
@@ -94,7 +94,7 @@ def lessonStats(history):
 # one plain paragraph about the latest lesson
 def summaryText(stats):
     if not stats:
-        return "Run a session to see what the AI learned and forgot."
+        return "Teach a lesson to see what the AI learned and forgot."
     s = stats[-1]
     text = f"Lesson {s['lesson']}: learned {s['newCount']} new facts and is {s['new']:.0f}% sure of them on average."
     if s["old"] is None:
@@ -326,7 +326,7 @@ def updateNumberCards(stats):
 # one line about how the first lesson's facts are holding up
 def verdictText(history):
     if len(history) < 2:
-        return "Run a session to see what the AI learned and forgot."
+        return "Teach a lesson to see what the AI learned and forgot."
     if len(history) == 2:
         return "The first lesson is learned. Run another lesson to see what the AI forgets."
     total = lost = 0

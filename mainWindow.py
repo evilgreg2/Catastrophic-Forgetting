@@ -89,7 +89,7 @@ class MainWindow(QMainWindow):
         self.modelBox.addItems(list(shared.AI.MODELS))
 
         self.restartButton = QPushButton("Restart Training")
-        self.runButton = QPushButton("Run Session")
+        self.runButton = QPushButton("Teach next lesson")
 
         self.historyLabel = QLabel("History 0/0")
         self.historySlider = QSlider(Qt.Horizontal)
@@ -601,7 +601,7 @@ class MainWindow(QMainWindow):
         self.show_message(f"Ready on {experiment.device.upper()}: {experiment.model_name}, "
                           f"{experiment.method}, seed {experiment.seed}.")
         self.show_message(shared.AI.METHOD_TIPS[experiment.method])
-        self.show_message("Press Run Session to teach lesson 1.")
+        self.show_message("Press Teach next lesson to teach lesson 1.")
         self.sync_buttons()
 
     # teaches the next lesson with whatever learning rate and epochs are set
