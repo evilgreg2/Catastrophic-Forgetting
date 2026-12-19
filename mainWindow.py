@@ -17,6 +17,7 @@ from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_
 METHOD_CARDS = {
     "Plain": "<b>Plain</b><br>The AI trains on each new lesson and nothing else. Nothing protects the older facts, so this one forgets the most.",
     "LoRA": "<b>LoRA</b><br>The main model is left alone and only small add-on layers are trained. That is gentler on older facts, but it needs a higher learning rate to learn anything.",
+    "Replay": "<b>Replay</b><br>Every lesson also re-teaches a sample of older facts. The AI keeps practicing what it already knew, so less of it fades.",
 }
 
 
