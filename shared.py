@@ -105,6 +105,7 @@ QWidget#sidebar, QWidget#settingsContent, QScrollArea#settingsPanel,
 QScrollArea#settingsPanel QWidget#qt_scrollarea_viewport { background-color: $PANEL; }
 QScrollArea#sidebarScroll, QScrollArea#sidebarScroll QWidget#qt_scrollarea_viewport { background: transparent; border: none; }
 QScrollArea#statsScroll, QScrollArea#statsScroll QWidget#qt_scrollarea_viewport { background-color: $BG; border: none; }
+QLabel#card { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 6px; padding: ${SPACE_MEDIUM}px; color: $TEXT_SOFT; }
 QWidget#sidebar { border: 1px solid $LINE; border-radius: 6px; }
 QWidget#section { border-top: 1px solid $LINE; }
 QScrollArea#settingsPanel { border: none; }

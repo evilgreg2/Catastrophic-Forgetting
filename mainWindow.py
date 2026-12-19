@@ -13,6 +13,12 @@ import stats
 from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
 
 
+# plain explanation of each method for the card in the settings panel
+METHOD_CARDS = {
+    "Plain": "<b>Plain</b><br>The AI trains on each new lesson and nothing else. Nothing protects the older facts, so this one forgets the most.",
+}
+
+
 # small muted title for a group of controls
 def heading(text):
     label = QLabel(text)
@@ -58,6 +64,8 @@ class MainWindow(QMainWindow):
         self.progress.connect(self.show_message)
         self.methodBox.currentTextChanged.connect(self.sync_buttons)
         self.methodBox.currentTextChanged.connect(self.pick_learning_rate)
+        self.methodBox.currentTextChanged.connect(self.show_method_card)
+        self.show_method_card(self.methodBox.currentText())
         self.modelBox.currentTextChanged.connect(self.sync_buttons)
         self.seedBox.valueChanged.connect(self.sync_buttons)
 
@@ -87,6 +95,10 @@ class MainWindow(QMainWindow):
 
         self.modelBox = QComboBox()
         self.modelBox.addItems(list(shared.AI.MODELS))
+
+        self.methodCard = QLabel()
+        self.methodCard.setObjectName("card")
+        self.methodCard.setWordWrap(True)
 
         self.restartButton = QPushButton("Start over")
         self.runButton = QPushButton("Teach next lesson")
@@ -454,6 +466,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(heading("Model"))
         add_setting(layout, "AI model", self.modelBox)
         add_setting(layout, "Way of learning", self.methodBox)
+        layout.addWidget(self.methodCard)
+        layout.addSpacing(SPACE_MEDIUM)
         add_setting(layout, "Seed (same number, same facts)", self.seedBox)
         layout.addStretch()
 
@@ -650,6 +664,11 @@ class MainWindow(QMainWindow):
     def set_busy(self, busy):
         self.busy = busy
         self.sync_buttons()
+
+    # the card under the method box explains the picked method, it hides for a method without one
+    def show_method_card(self, method):
+        self.methodCard.setText(METHOD_CARDS.get(method, ""))
+        self.methodCard.setVisible(method in METHOD_CARDS)
 
     # each method has its own default, LoRA's is higher because it only trains the small adapter layers
     def pick_learning_rate(self, method):
