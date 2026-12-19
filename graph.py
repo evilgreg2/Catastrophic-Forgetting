@@ -10,8 +10,10 @@ loadPrcFileData("", "window-type offscreen\nwin-size 1000 600\naudio-library-nam
 from direct.showbase.ShowBase import ShowBase
 from panda3d.core import AntialiasAttrib, Camera, CardMaker, FrameBufferProperties, GraphicsOutput, GraphicsPipe, NodePath, OrthographicLens, Point2, Point3, Texture, Vec3, WindowProperties
 from PySide6.QtCore import QEasingCurve, Qt, QTimer, QVariantAnimation, Signal
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QApplication, QWidget
+
+import colors
 
 nodes = {}
 connections = {}
@@ -420,3 +422,7 @@ class Graph3D(QWidget):
         p.fillRect(self.rect(), Qt.black)
         if self.image:
             p.drawImage(self.rect(), self.image)
+        if not any(data["taught"] for data in nodes.values()):
+            p.setPen(QColor(colors.MUTED))
+            p.drawText(self.rect(), Qt.AlignCenter | Qt.TextWordWrap,
+                       "Nothing to see yet.\nTeach the first lesson and its facts will appear here.")
