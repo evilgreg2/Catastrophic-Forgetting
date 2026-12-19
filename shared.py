@@ -97,7 +97,7 @@ SIDEBAR_WIDTH = 200
 PANEL_WIDTH = 260
 
 MAIN_STYLESHEET = Template("""
-QMainWindow, QWidget#page { background-color: $BG; }
+QMainWindow, QWidget#page, QWidget#helpWindow { background-color: $BG; }
 QWidget { color: $TEXT; }
 QLabel { background: transparent; }
 
@@ -130,6 +130,11 @@ QPushButton:focus { border-color: $MUTED; }
 QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
+QListWidget { background-color: $PANEL; border: none; outline: none; padding: ${SPACE_SMALL}px; }
+QListWidget::item { padding: ${SPACE_MEDIUM}px; border-radius: 4px; }
+QListWidget::item:selected { background-color: $RAISED; color: $TEXT; }
+QTextBrowser { background-color: $BG; border: none; padding: ${SPACE_LARGE}px; }
+
 QStatusBar { background-color: $PANEL; color: $MUTED; border-top: 1px solid $LINE; padding-left: ${SPACE_MEDIUM}px; }
 QStatusBar::item { border: none; }
 
@@ -150,7 +155,7 @@ QSlider::groove:horizontal { background: $EDGE; height: 4px; border-radius: 2px;
 QSlider::sub-page:horizontal { background: $MUTED; border-radius: 2px; }
 QSlider::handle:horizontal { background: $TEXT; width: 12px; margin: -5px 0; border-radius: 6px; }
 QSlider::handle:horizontal:disabled { background: $DIM; }
-""").substitute(vars(colors), SPACE_TINY=SPACE_TINY, SPACE_SMALL=SPACE_SMALL, SPACE_MEDIUM=SPACE_MEDIUM)
+""").substitute(vars(colors), SPACE_LARGE=SPACE_LARGE, SPACE_TINY=SPACE_TINY, SPACE_SMALL=SPACE_SMALL, SPACE_MEDIUM=SPACE_MEDIUM)
 
 
 class Worker(QThread):

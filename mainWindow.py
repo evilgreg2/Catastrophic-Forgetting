@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QGraphicsOpacityEffect
 import colors
 import compare
 import graph
+import helpWindow
 import nodeSystem
 import shared
 import stats
@@ -46,6 +47,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(MAIN_STYLESHEET)
 
         self.experiment = None
+        self.helpWin = None
         self.worker = None
         self.busy = False
         self.graphBuilt = False
@@ -59,6 +61,7 @@ class MainWindow(QMainWindow):
         settings_panel = self.build_settings_panel()
         self.assemble_window(sidebar, settings_panel, graph_layout)
 
+        self.helpButton.clicked.connect(self.open_help)
         self.restartButton.clicked.connect(self.restart_training)
         self.runButton.clicked.connect(self.run_session)
         self.historySlider.valueChanged.connect(self.show_history)
@@ -517,6 +520,13 @@ class MainWindow(QMainWindow):
         self.panelAnimation.setStartValue(self.panelAnimation.targetObject().maximumWidth())
         self.panelAnimation.setEndValue(PANEL_WIDTH if opening else 0)
         self.panelAnimation.start()
+
+    # one help window, opening it again brings it back to the front
+    def open_help(self):
+        if self.helpWin is None:
+            self.helpWin = helpWindow.HelpWindow(self)
+        self.helpWin.show()
+        self.helpWin.raise_()
 
     # hides the log so the graph gets its space back
     def fold_terminal(self, folded):
