@@ -430,7 +430,11 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
         layout.setSpacing(SPACE_MEDIUM)
 
-        layout.addWidget(self.settingsButton)
+        self.helpButton = QPushButton("Help")
+        top = QHBoxLayout()
+        top.addWidget(self.settingsButton)
+        top.addWidget(self.helpButton)
+        layout.addLayout(top)
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
