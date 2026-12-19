@@ -5,8 +5,9 @@ from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
+import colors
 import graph
-from shared import FONT_BIG, SPACE_LARGE
+from shared import FONT_BIG, FONT_SMALL, SPACE_LARGE
 
 forgetDrop = 20
 tourMin = 5
@@ -294,7 +295,10 @@ def makeNumberCards():
     row = QWidget()
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
-    for key, title in [("learned", "New facts learned"), ("kept", "Older facts still remembered"), ("forgotten", "Older facts forgotten")]:
+    cards = [("learned", "New facts learned", "The facts taught in this lesson."),
+             ("kept", "Older facts still remembered", f"Older facts that haven't dropped more than {forgetDrop} points from their best."),
+             ("forgotten", "Older facts forgotten", f"Older facts that have dropped more than {forgetDrop} points from their best.")]
+    for key, title, explain in cards:
         card = QWidget()
         card.setStyleSheet("background-color: #141414;")
         box = QVBoxLayout(card)
@@ -302,8 +306,12 @@ def makeNumberCards():
         numbers[key].setStyleSheet(f"font-size: {FONT_BIG}px;")
         caption = QLabel(title)
         caption.setStyleSheet("color: #777777;")
+        note = QLabel(explain)
+        note.setWordWrap(True)
+        note.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
         box.addWidget(numbers[key])
         box.addWidget(caption)
+        box.addWidget(note)
         layout.addWidget(card)
     return row
 
