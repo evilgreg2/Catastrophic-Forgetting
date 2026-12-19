@@ -3,7 +3,7 @@ import csv
 from PySide6.QtCharts import QChart, QChartView, QLineSeries, QValueAxis
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton, QScrollArea, QStackedWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 
 import colors
 import graph
@@ -14,6 +14,7 @@ tourMin = 5
 forgottenDrop = 50
 weakBelow = 50
 summary = None
+pages = None
 oldLine = None
 newLine = None
 table = None
@@ -26,7 +27,8 @@ onFactClick = None
 
 # the page that explains what the AI learned and forgot
 def makeStatsTab():
-    global summary
+    global summary, pages
+    pages = QStackedWidget()
     summary = QLabel("Teach a lesson to see what the AI learned and forgot.")
     summary.setWordWrap(True)
     why = QLabel("Why does it forget? The AI learns by nudging its numbers a little. Every new lesson nudges them to fit the new facts, "
@@ -50,7 +52,13 @@ def makeStatsTab():
     scroll.setWidget(tab)
     scroll.setWidgetResizable(True)
     scroll.setFrameShape(QScrollArea.NoFrame)
-    return scroll
+
+    empty = QLabel("Nothing to show yet.\nTeach the first lesson and what the AI learned and forgot will show up here.")
+    empty.setAlignment(Qt.AlignCenter)
+    empty.setStyleSheet(f"color: {colors.MUTED};")
+    pages.addWidget(empty)
+    pages.addWidget(scroll)
+    return pages
 
 
 # works out how sure the AI is of new and old facts after each lesson and which old facts dropped a lot
@@ -206,6 +214,7 @@ def showStats(history):
     updateNumberCards(stats)
     fillFactsTable(history)
     summary.setText(verdictText(history))
+    pages.setCurrentIndex(0 if len(history) < 2 else 1)
 
 
 # empties the facts table, its note and the chart lines
