@@ -55,6 +55,17 @@ PAGES = [
 <h3>Time</h3>
 <p>The <b>Past lessons</b> slider shows the web as it looked after any earlier lesson. <b>Animation Speed</b> makes the movement slower or faster.</p>
 """),
+    ('Keyboard shortcuts', """
+<h2>Keyboard shortcuts</h2>
+<p>These move the camera through the web. Click the graph first so it can hear the keys.</p>
+<table cellspacing="0" cellpadding="6">
+<tr><td><b>W</b></td><td>Move forward</td></tr>
+<tr><td><b>S</b></td><td>Move back</td></tr>
+<tr><td><b>A</b></td><td>Move left</td></tr>
+<tr><td><b>D</b></td><td>Move right</td></tr>
+</table>
+<p>The closer you are to a node, the slower you move, so you can get right up to a fact. Pressing a key while <b>Auto</b> is running in the walkthrough stops it, so the two don't fight over the camera.</p>
+"""),
 ]
 
 
