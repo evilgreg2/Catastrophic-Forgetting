@@ -32,6 +32,18 @@ PAGES = [
 <p>The facts here are invented, so the AI cannot know them from before. Any drop in how sure it is of an older fact is forgetting, and nothing else.</p>
 <p>On the web, a node turning red and sinking means the AI has mostly lost that fact. The Stats tab counts how many have gone, and <b>Why?</b> in the walkthrough explains each one.</p>
 """),
+    ("The four methods", """
+<h2>The four methods</h2>
+<p>Each method is a different way of teaching the same lessons. Pick one under <b>Way of learning</b> in the settings, press <b>Start over</b>, and compare how much each one forgets.</p>
+<h3>Plain</h3>
+<p>Trains on each new lesson and nothing else. Nothing protects the older facts, so this forgets the most. It is the one to measure the others against.</p>
+<h3>LoRA</h3>
+<p>Leaves the main model alone and trains small add-on layers instead. It is gentler on older facts, but it needs a higher learning rate, which the app sets for you.</p>
+<h3>Replay</h3>
+<p>Mixes a sample of older facts back into every new lesson, so the AI keeps practicing what it already knew.</p>
+<h3>EWC</h3>
+<p>After each lesson it marks the numbers that mattered most and makes them hard to change. Older facts are protected, but new ones can be slower to stick.</p>
+"""),
 ]
 
 
