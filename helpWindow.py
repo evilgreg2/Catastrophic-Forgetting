@@ -1,5 +1,5 @@
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QListWidget, QTextBrowser, QWidget
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import QHBoxLayout, QListWidget, QListWidgetItem, QTextBrowser, QWidget
 
 import colors
 from shared import FONT_HEADING
@@ -81,7 +81,9 @@ class HelpWindow(QWidget):
         self.text = QTextBrowser()
         self.text.document().setDefaultStyleSheet(PAGE_STYLE)
         for title, html in PAGES:
-            self.titles.addItem(title)
+            item = QListWidgetItem(title)
+            item.setSizeHint(QSize(0, 34))
+            self.titles.addItem(item)
         self.titles.currentRowChanged.connect(self.show_page)
 
         layout = QHBoxLayout(self)

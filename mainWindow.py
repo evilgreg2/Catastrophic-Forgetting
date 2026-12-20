@@ -11,7 +11,7 @@ import helpWindow
 import nodeSystem
 import shared
 import stats
-from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_LARGE, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
 
 
 # plain explanation of each method for the card in the settings panel
@@ -331,6 +331,21 @@ class MainWindow(QMainWindow):
     # graph on top and the terminal log under it
     def build_left_side(self):
         layout = QVBoxLayout()
+
+        self.hint = QWidget()
+        self.hint.setObjectName("hint")
+        hint_row = QHBoxLayout(self.hint)
+        hint_row.setContentsMargins(SPACE_LARGE, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
+        hint_text = QLabel("New here? Press Teach next lesson to start. The Help button explains what you're looking at.")
+        hint_text.setWordWrap(True)
+        openHelp = QPushButton("Open help")
+        openHelp.clicked.connect(self.open_help)
+        closeHint = QPushButton("Got it")
+        closeHint.clicked.connect(self.hint.hide)
+        hint_row.addWidget(hint_text, 1)
+        hint_row.addWidget(openHelp)
+        hint_row.addWidget(closeHint)
+        layout.addWidget(self.hint)
 
         self.titleLabel = QLabel(" Node Graph ")
         layout.addWidget(self.titleLabel)
