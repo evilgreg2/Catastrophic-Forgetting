@@ -1,7 +1,30 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QListWidget, QTextBrowser, QWidget
 
-PAGES = []
+import colors
+from shared import FONT_HEADING
+
+PAGE_STYLE = f"""
+body {{ color: {colors.TEXT}; }}
+h2 {{ font-size: {FONT_HEADING + 4}px; font-weight: 300; }}
+h3 {{ font-size: {FONT_HEADING}px; margin-bottom: 0; }}
+p, li {{ color: {colors.TEXT_SOFT}; }}
+"""
+
+PAGES = [
+    ("Quick start", """
+<h2>Quick start</h2>
+<p>You teach a small AI a set of made up facts, a lesson at a time, and watch what it forgets along the way.</p>
+<ol>
+<li>Wait for the terminal to say the model is ready. The first time, the model has to download.</li>
+<li>Press <b>Teach next lesson</b>. Lesson 1 teaches the AI ten new facts, and each fact shows up as a node in the web.</li>
+<li>Press it again. Lesson 2 teaches ten more, and the AI may lose some of the first ten while it does.</li>
+<li>Press <b>Walk through what changed</b> to fly to each older fact that moved and see why.</li>
+<li>Open the <b>Stats</b> tab for the numbers, and <b>Compare</b> once you have finished all ten lessons with more than one method.</li>
+</ol>
+<p>The settings already have sensible values, so you can skip them the first time.</p>
+"""),
+]
 
 
 class HelpWindow(QWidget):
@@ -14,6 +37,7 @@ class HelpWindow(QWidget):
         self.titles = QListWidget()
         self.titles.setFixedWidth(200)
         self.text = QTextBrowser()
+        self.text.document().setDefaultStyleSheet(PAGE_STYLE)
         for title, html in PAGES:
             self.titles.addItem(title)
         self.titles.currentRowChanged.connect(self.show_page)
