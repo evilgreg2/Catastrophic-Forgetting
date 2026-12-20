@@ -44,6 +44,17 @@ PAGES = [
 <h3>EWC</h3>
 <p>After each lesson it marks the numbers that mattered most and makes them hard to change. Older facts are protected, but new ones can be slower to stick.</p>
 """),
+    ('Controls', """
+<h2>Controls</h2>
+<h3>Looking around the web</h3>
+<p>Drag with the left mouse button to turn the view. Scroll to zoom in toward the mouse, and scroll back to zoom out. <b>Reset camera</b> goes back to where you started, and <b>Fit whole web</b> zooms out until every fact fits.</p>
+<h3>Facts</h3>
+<p>Hover a node to read its fact. Click a node to pick it and the facts it connects to, and click it again, or empty space, to put everything back. The <b>Find a fact</b> box lights up every fact that has your word in it.</p>
+<h3>Walkthrough</h3>
+<p>After a lesson, <b>Walk through what changed</b> flies to each older fact that moved. <b>Next</b> goes to the next fact, <b>Auto</b> keeps going on its own, and <b>Why?</b> shows what pushed the fact out.</p>
+<h3>Time</h3>
+<p>The <b>Past lessons</b> slider shows the web as it looked after any earlier lesson. <b>Animation Speed</b> makes the movement slower or faster.</p>
+"""),
 ]
 
 
