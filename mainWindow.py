@@ -1,6 +1,6 @@
 import math
 
-from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSettings, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
                                QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
@@ -342,9 +342,13 @@ class MainWindow(QMainWindow):
         openHelp.clicked.connect(self.open_help)
         closeHint = QPushButton("Got it")
         closeHint.clicked.connect(self.hint.hide)
+        hideHint = QPushButton("Don't show again")
+        hideHint.clicked.connect(self.hide_hint_forever)
         hint_row.addWidget(hint_text, 1)
         hint_row.addWidget(openHelp)
         hint_row.addWidget(closeHint)
+        hint_row.addWidget(hideHint)
+        self.hint.setVisible(not QSettings("Recall", "Recall").value("hideHint", False, type=bool))
         layout.addWidget(self.hint)
 
         self.titleLabel = QLabel(" Node Graph ")
@@ -535,6 +539,11 @@ class MainWindow(QMainWindow):
         self.panelAnimation.setStartValue(self.panelAnimation.targetObject().maximumWidth())
         self.panelAnimation.setEndValue(PANEL_WIDTH if opening else 0)
         self.panelAnimation.start()
+
+    # remembers the choice between launches
+    def hide_hint_forever(self):
+        QSettings("Recall", "Recall").setValue("hideHint", True)
+        self.hint.hide()
 
     # one help window, opening it again brings it back to the front
     def open_help(self):
