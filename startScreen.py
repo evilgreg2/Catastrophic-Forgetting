@@ -4,8 +4,9 @@ import time
 
 from PySide6.QtCore import Property, QPointF, QPropertyAnimation, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QRadialGradient
-from PySide6.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QMainWindow, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
+import colors
 import graph
 import shared
 from mainWindow import MainWindow
@@ -163,11 +164,13 @@ class StartWindow(QMainWindow):
         shared.useFont()
         self.titleText.setStyleSheet(self.titleText.styleSheet())
         self.subtitleText.setStyleSheet(self.subtitleText.styleSheet())
+        self.loadBar.hide()
         self.startButton.setText("Start")
         self.startButton.setEnabled(True)
 
     # the AI didn't load so there's nothing to start
     def aiFailed(self, error):
+        self.loadBar.hide()
         self.startButton.setText("Couldn't load AI")
 
     # title, subtitle and start button on top of the moving dots
@@ -188,6 +191,13 @@ class StartWindow(QMainWindow):
         self.subtitleText.setStyleSheet(f"font-size: {FONT_HEADING}px; letter-spacing: 2px; color: #aaaaaa;")
         self.subtitleText.setAlignment(Qt.AlignCenter)
 
+        self.loadBar = QProgressBar()
+        self.loadBar.setRange(0, 0)
+        self.loadBar.setTextVisible(False)
+        self.loadBar.setFixedSize(320, 4)
+        self.loadBar.setStyleSheet(f"QProgressBar {{ background-color: {colors.LINE}; border: none; border-radius: 2px; }}"
+                                   f"QProgressBar::chunk {{ background-color: {colors.TEXT}; border-radius: 2px; }}")
+
         # one centered column, a bit above the middle so it looks balanced
         column = QWidget()
         column.setFixedWidth(COLUMN_WIDTH)
@@ -198,6 +208,8 @@ class StartWindow(QMainWindow):
         col.addSpacing(SPACE_MEDIUM)
         col.addWidget(self.subtitleText)
         col.addSpacing(SPACE_LARGE * 2)
+        col.addWidget(self.loadBar, alignment=Qt.AlignHCenter)
+        col.addSpacing(SPACE_LARGE)
         col.addWidget(self.startButton, alignment=Qt.AlignHCenter)
 
         layout = QVBoxLayout()
