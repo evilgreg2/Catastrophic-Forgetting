@@ -181,7 +181,7 @@ class StartWindow(QMainWindow):
             QPushButton:disabled { background-color: #1c1c1c; color: #777777; }
         """)
         self.titleText = QLabel("Recall")
-        self.titleText.setStyleSheet(f"font-size: {FONT_TITLE}px; font-weight: 300; letter-spacing: 4px; color: white;")
+        self.titleText.setStyleSheet(f"font-size: {FONT_TITLE}px; font-weight: 300; letter-spacing: 10px; color: white;")
         self.titleText.setAlignment(Qt.AlignCenter)
         self.subtitleText = QLabel("Local AI Model Learning and Forgetting Visualizer")
         self.subtitleText.setWordWrap(True)
@@ -195,6 +195,7 @@ class StartWindow(QMainWindow):
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(SPACE_MEDIUM)
         col.addWidget(self.titleText)
+        col.addSpacing(SPACE_MEDIUM)
         col.addWidget(self.subtitleText)
         col.addSpacing(SPACE_LARGE * 2)
         col.addWidget(self.startButton, alignment=Qt.AlignHCenter)
