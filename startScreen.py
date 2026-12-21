@@ -13,13 +13,15 @@ from mainWindow import MainWindow
 from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, FONT_TITLE, SPACE_LARGE, SPACE_MEDIUM, WINDOW_SIZE, Worker
 
 
-NODE_COUNT = 70
-NODE_SPEED = 10
+NODE_COUNT = 60
+NODE_SPEED = 8
 LINK_DISTANCE = 140
 BACKGROUND_COLOR = (0, 0, 0)
 NODE_COLOR = (255, 255, 255)
 GLOW_RADIUS_SCALE = 9
-GLOW_ALPHA = 90
+GLOW_ALPHA = 70
+SCRIM_RADIUS = 340
+SCRIM_ALPHA = 200
 COLUMN_WIDTH = 520
 
 
@@ -102,6 +104,14 @@ class DriftingNodes(QWidget):
         painter.setBrush(QColor(*NODE_COLOR, 230))
         for node in self.nodes:
             painter.drawEllipse(QPointF(node["x"], node["y"]), node["size"], node["size"])
+
+        # dark patch behind the title column so dots drifting past don't cut across the text
+        center = QPointF(self.width() / 2, self.height() * 0.45)
+        scrim = QRadialGradient(center, SCRIM_RADIUS)
+        scrim.setColorAt(0, QColor(*BACKGROUND_COLOR, SCRIM_ALPHA))
+        scrim.setColorAt(1, QColor(*BACKGROUND_COLOR, 0))
+        painter.setBrush(scrim)
+        painter.drawEllipse(center, SCRIM_RADIUS, SCRIM_RADIUS)
 
 
 class StartButton(QPushButton):
