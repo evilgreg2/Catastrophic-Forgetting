@@ -10,7 +10,7 @@ import colors
 import graph
 import shared
 from mainWindow import MainWindow
-from shared import FONT_HEADING, FONT_LARGE, FONT_TITLE, SPACE_LARGE, SPACE_MEDIUM, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, FONT_TITLE, SPACE_LARGE, SPACE_MEDIUM, WINDOW_SIZE, Worker
 
 
 NODE_COUNT = 70
@@ -155,10 +155,18 @@ class StartWindow(QMainWindow):
         self.startButton.setEnabled(False)
         self.startButton.setText("Loading...")
         self.loader = Worker(shared.loadAll, self.loadStep.emit)
-        self.loadStep.connect(self.loadBar.setValue)
+        self.loadStep.connect(self.show_step)
         self.loader.done.connect(self.aiReady)
         self.loader.failed.connect(self.aiFailed)
         QTimer.singleShot(50, self.loader.start)
+
+    # moves the bar and says which step is running now
+    def show_step(self, done):
+        self.loadBar.setValue(done)
+        if done < len(shared.LOAD_STEPS):
+            self.stepText.setText(shared.LOAD_STEPS[done] + "...")
+        else:
+            self.stepText.setText("Ready")
 
     # loading finished, so unlock the start button
     def aiReady(self, result):
@@ -201,6 +209,10 @@ class StartWindow(QMainWindow):
         self.loadBar.setStyleSheet(f"QProgressBar {{ background-color: {colors.LINE}; border: none; border-radius: 2px; }}"
                                    f"QProgressBar::chunk {{ background-color: {colors.TEXT}; border-radius: 2px; }}")
 
+        self.stepText = QLabel(shared.LOAD_STEPS[0] + "...")
+        self.stepText.setAlignment(Qt.AlignCenter)
+        self.stepText.setStyleSheet(f"font-size: {FONT_SMALL}px; letter-spacing: 1px; color: {colors.MUTED};")
+
         # one centered column, a bit above the middle so it looks balanced
         column = QWidget()
         column.setFixedWidth(COLUMN_WIDTH)
@@ -212,6 +224,7 @@ class StartWindow(QMainWindow):
         col.addWidget(self.subtitleText)
         col.addSpacing(SPACE_LARGE * 2)
         col.addWidget(self.loadBar, alignment=Qt.AlignHCenter)
+        col.addWidget(self.stepText)
         col.addSpacing(SPACE_LARGE)
         col.addWidget(self.startButton, alignment=Qt.AlignHCenter)
 
