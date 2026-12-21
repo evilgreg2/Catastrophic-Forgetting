@@ -37,14 +37,24 @@ def downloadFont():
     fontPath.write_bytes(data)
 
 
+LOAD_STEPS = ["Checking the font", "Loading torch", "Loading the AI code"]
+
+
 # everything slow the start screen waits on, a font failure isn't fatal so it just gets returned as a note
-def loadAll():
+# report gets the number of steps that are done so far
+def loadAll(report):
     note = None
+    report(0)
     try:
         downloadFont()
     except Exception as err:
         note = f"Couldn't download the font ({err}), using the default one"
+    report(1)
+    # torch is the slowest import, doing it on its own is what lets the bar move before the AI code loads
+    import torch
+    report(2)
     loadAI()
+    report(len(LOAD_STEPS))
     return note
 
 

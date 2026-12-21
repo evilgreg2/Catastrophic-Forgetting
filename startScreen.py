@@ -2,7 +2,7 @@ import math
 import random
 import time
 
-from PySide6.QtCore import Property, QPointF, QPropertyAnimation, Qt, QTimer
+from PySide6.QtCore import Property, QPointF, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen, QRadialGradient
 from PySide6.QtWidgets import QLabel, QMainWindow, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
@@ -141,6 +141,8 @@ class StartButton(QPushButton):
 
 
 class StartWindow(QMainWindow):
+    loadStep = Signal(int)
+
     # loads the AI in the background and keeps the start button locked until it's done
     def __init__(self):
         super().__init__()
@@ -152,7 +154,8 @@ class StartWindow(QMainWindow):
 
         self.startButton.setEnabled(False)
         self.startButton.setText("Loading...")
-        self.loader = Worker(shared.loadAll)
+        self.loader = Worker(shared.loadAll, self.loadStep.emit)
+        self.loadStep.connect(self.loadBar.setValue)
         self.loader.done.connect(self.aiReady)
         self.loader.failed.connect(self.aiFailed)
         QTimer.singleShot(50, self.loader.start)
@@ -192,7 +195,7 @@ class StartWindow(QMainWindow):
         self.subtitleText.setAlignment(Qt.AlignCenter)
 
         self.loadBar = QProgressBar()
-        self.loadBar.setRange(0, 0)
+        self.loadBar.setRange(0, len(shared.LOAD_STEPS))
         self.loadBar.setTextVisible(False)
         self.loadBar.setFixedSize(320, 4)
         self.loadBar.setStyleSheet(f"QProgressBar {{ background-color: {colors.LINE}; border: none; border-radius: 2px; }}"
