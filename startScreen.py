@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWi
 import graph
 import shared
 from mainWindow import MainWindow
-from shared import FONT_HEADING, FONT_LARGE, FONT_TITLE, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_TITLE, SPACE_LARGE, SPACE_MEDIUM, WINDOW_SIZE, Worker
 
 
 NODE_COUNT = 70
@@ -19,6 +19,7 @@ BACKGROUND_COLOR = (0, 0, 0)
 NODE_COLOR = (255, 255, 255)
 GLOW_RADIUS_SCALE = 9
 GLOW_ALPHA = 90
+COLUMN_WIDTH = 520
 
 
 class DriftingNodes(QWidget):
@@ -183,16 +184,25 @@ class StartWindow(QMainWindow):
         self.titleText.setStyleSheet(f"font-size: {FONT_TITLE}px; font-weight: 300; letter-spacing: 4px; color: white;")
         self.titleText.setAlignment(Qt.AlignCenter)
         self.subtitleText = QLabel("Local AI Model Learning and Forgetting Visualizer")
+        self.subtitleText.setWordWrap(True)
         self.subtitleText.setStyleSheet(f"font-size: {FONT_HEADING}px; letter-spacing: 2px; color: #aaaaaa;")
         self.subtitleText.setAlignment(Qt.AlignCenter)
 
+        # one centered column, a bit above the middle so it looks balanced
+        column = QWidget()
+        column.setFixedWidth(COLUMN_WIDTH)
+        col = QVBoxLayout(column)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(SPACE_MEDIUM)
+        col.addWidget(self.titleText)
+        col.addWidget(self.subtitleText)
+        col.addSpacing(SPACE_LARGE * 2)
+        col.addWidget(self.startButton, alignment=Qt.AlignHCenter)
+
         layout = QVBoxLayout()
-        layout.addStretch()
-        layout.addWidget(self.titleText)
-        layout.addWidget(self.subtitleText)
-        layout.addSpacing(18)
-        layout.addWidget(self.startButton, alignment=Qt.AlignHCenter)
-        layout.addStretch()
+        layout.addStretch(2)
+        layout.addWidget(column, alignment=Qt.AlignHCenter)
+        layout.addStretch(3)
 
         central = DriftingNodes()
         central.setLayout(layout)
