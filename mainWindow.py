@@ -1,8 +1,9 @@
 import math
+from pathlib import Path
 
 from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSettings, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
-                               QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                               QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 import colors
 import compare
@@ -101,6 +102,9 @@ class MainWindow(QMainWindow):
 
         self.modelBox = QComboBox()
         self.modelBox.addItems(list(shared.AI.MODELS))
+
+        self.addModelButton = QPushButton("Add your own model...")
+        self.addModelButton.clicked.connect(self.add_model)
 
         self.methodCard = QLabel()
         self.methodCard.setObjectName("card")
@@ -493,7 +497,10 @@ class MainWindow(QMainWindow):
         add_setting(layout, "How fast it learns", self.learningRateBox)
         add_setting(layout, "Practice rounds per lesson", self.epochsBox)
         layout.addWidget(heading("Model"))
-        add_setting(layout, "AI model", self.modelBox)
+        layout.addWidget(QLabel("AI model"))
+        layout.addWidget(self.modelBox)
+        layout.addWidget(self.addModelButton)
+        layout.addSpacing(SPACE_MEDIUM)
         add_setting(layout, "Way of learning", self.methodBox)
         layout.addWidget(self.methodCard)
         layout.addSpacing(SPACE_MEDIUM)
@@ -539,6 +546,25 @@ class MainWindow(QMainWindow):
         self.panelAnimation.setStartValue(self.panelAnimation.targetObject().maximumWidth())
         self.panelAnimation.setEndValue(PANEL_WIDTH if opening else 0)
         self.panelAnimation.start()
+
+    # picks a model folder, checks it has everything and saves it under a name
+    def add_model(self):
+        folder = QFileDialog.getExistingDirectory(self, "Pick the folder your model is in")
+        if not folder:
+            return
+        problem = shared.AI.check_model_folder(folder)
+        if problem:
+            QMessageBox.warning(self, "Can't use this folder", problem)
+            return
+        name, ok = QInputDialog.getText(self, "Name your model", "Name:", text=Path(folder).name)
+        name = name.strip()
+        if not ok or not name:
+            return
+        if name in shared.AI.MODELS or name in shared.AI.custom_models():
+            QMessageBox.warning(self, "Name already used", f'There is already a model called "{name}".')
+            return
+        shared.AI.add_custom_model(name, folder)
+        self.show_message(f"Saved {name} to your models.")
 
     # remembers the choice between launches
     def hide_hint_forever(self):

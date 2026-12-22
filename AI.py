@@ -101,6 +101,12 @@ def check_model_folder(path):
     return None
 
 
+def add_custom_model(name, path):
+    models = custom_models()
+    models[name] = {"path": str(path)}
+    save_custom_models(models)
+
+
 # makes the invented facts and the links between them, same seed gives the same facts
 def make_curriculum(seed):
     rng = random.Random(seed)
