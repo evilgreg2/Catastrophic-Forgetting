@@ -153,6 +153,13 @@ def withContext(factB, factA):
     return copy
 
 
+# where a model loads from, a Hugging Face id for the built in ones and the folder for the ones you added
+def model_source(name):
+    if name in MODELS:
+        return MODELS[name]
+    return custom_models()[name]["path"]
+
+
 # one model with one method and one seed, taught lesson by lesson
 class Experiment:
     # loads the model and sets up the facts, the first run downloads the model
@@ -162,11 +169,11 @@ class Experiment:
         torch.manual_seed(seed)
         self.rng = random.Random(seed)
 
-        hf_id = MODELS[model_name]
-        self.tok = AutoTokenizer.from_pretrained(hf_id)
+        source = model_source(model_name)
+        self.tok = AutoTokenizer.from_pretrained(source)
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
-        self.model = AutoModelForCausalLM.from_pretrained(hf_id)
+        self.model = AutoModelForCausalLM.from_pretrained(source)
         if method == "LoRA":
             from peft import LoraConfig, get_peft_model  # only needed for LoRA
             cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets(self.model),
