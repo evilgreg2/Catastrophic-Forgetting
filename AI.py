@@ -73,6 +73,23 @@ def save_custom_models(models):
         json.dump(models, fh, indent=2)
 
 
+# what's wrong with a model folder in plain words, None if it has everything
+def check_model_folder(path):
+    folder = Path(path)
+    if not folder.is_dir():
+        return "That folder doesn't exist."
+    missing = []
+    if not (folder / "config.json").exists():
+        missing.append("config.json")
+    if not (list(folder.glob("*.safetensors")) or list(folder.glob("*.bin"))):
+        missing.append("the weights (a .safetensors or .bin file)")
+    if not any((folder / name).exists() for name in ("tokenizer.json", "tokenizer.model", "vocab.json")):
+        missing.append("the tokenizer files (like tokenizer.json)")
+    if missing:
+        return "This folder is missing " + ", ".join(missing) + "."
+    return None
+
+
 # makes the invented facts and the links between them, same seed gives the same facts
 def make_curriculum(seed):
     rng = random.Random(seed)
