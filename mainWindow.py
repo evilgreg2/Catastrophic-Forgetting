@@ -101,7 +101,7 @@ class MainWindow(QMainWindow):
         self.methodBox.addItems(shared.AI.METHODS)
 
         self.modelBox = QComboBox()
-        self.modelBox.addItems(list(shared.AI.MODELS))
+        self.modelBox.addItems(shared.AI.all_models())
 
         self.addModelButton = QPushButton("Add your own model...")
         self.addModelButton.clicked.connect(self.add_model)
@@ -564,7 +564,17 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Name already used", f'There is already a model called "{name}".')
             return
         shared.AI.add_custom_model(name, folder)
-        self.show_message(f"Saved {name} to your models.")
+        self.refresh_models(name)
+        self.show_message(f"Added {name} and picked it. Press Start over to load it.")
+
+    # fills the model box again after the list changed and puts the pick back
+    def refresh_models(self, pick):
+        self.modelBox.blockSignals(True)
+        self.modelBox.clear()
+        self.modelBox.addItems(shared.AI.all_models())
+        self.modelBox.setCurrentText(pick)
+        self.modelBox.blockSignals(False)
+        self.sync_buttons()
 
     # remembers the choice between launches
     def hide_hint_forever(self):

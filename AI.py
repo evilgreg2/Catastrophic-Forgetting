@@ -101,6 +101,10 @@ def check_model_folder(path):
     return None
 
 
+def all_models():
+    return list(MODELS) + list(custom_models())
+
+
 def add_custom_model(name, path):
     models = custom_models()
     models[name] = {"path": str(path)}
