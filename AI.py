@@ -5,6 +5,7 @@
 # Install: pip install torch transformers peft
 
 import csv
+import json
 import math
 import random
 import time
@@ -33,6 +34,7 @@ EWC_LAMBDA = 100.0       # EWC: penalty strength (raise it to protect old facts 
 BATCH_SIZE = 8
 RESULTS_FILE = Path(__file__).resolve().parent / "results" / "results.csv"
 LINKS_FILE = Path(__file__).resolve().parent / "results" / "links.csv"
+CUSTOM_FILE = Path(__file__).resolve().parent / "results" / "custom_models.json"
 
 
 SYLLABLES = ["zor", "vath", "el", "mar", "kar", "row", "lin", "tav", "ora", "quil",
@@ -55,6 +57,20 @@ TEMPLATES = [
 # Maps the template index of the dependent fact to the template index of the fact it needs
 # Geography (0) gives a city that Nature (2) uses as a river name and Inventions (1) gives a person that People (3) asks about
 CHAINS = {2: 0, 3: 1}
+
+
+# the models you added yourself, name -> {"path": folder or file}, saved so they're still there next launch
+def custom_models():
+    if not CUSTOM_FILE.exists():
+        return {}
+    with open(CUSTOM_FILE, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def save_custom_models(models):
+    CUSTOM_FILE.parent.mkdir(exist_ok=True)
+    with open(CUSTOM_FILE, "w", encoding="utf-8") as fh:
+        json.dump(models, fh, indent=2)
 
 
 # makes the invented facts and the links between them, same seed gives the same facts
