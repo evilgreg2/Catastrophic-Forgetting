@@ -13,11 +13,12 @@ from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers.pytorch_utils import Conv1D
 
-MODELS = {  # name shown in the GUI -> (Hugging Face id, LoRA target layers)
-    "SmolLM": ("HuggingFaceTB/SmolLM2-135M", ["q_proj", "v_proj"]),
-    "GPT-2": ("gpt2", ["c_attn"]),
-    "Qwen2.5-0.5B": ("Qwen/Qwen2.5-0.5B", ["q_proj", "v_proj"]),
+MODELS = {  # name shown in the GUI -> Hugging Face id
+    "SmolLM": "HuggingFaceTB/SmolLM2-135M",
+    "GPT-2": "gpt2",
+    "Qwen2.5-0.5B": "Qwen/Qwen2.5-0.5B",
 }
 METHODS = ["Plain", "LoRA", "Replay", "EWC"]
 METHOD_LR = {"Plain": 0.0002, "LoRA": 0.001, "Replay": 0.0002, "EWC": 0.0002}
@@ -71,6 +72,16 @@ def save_custom_models(models):
     CUSTOM_FILE.parent.mkdir(exist_ok=True)
     with open(CUSTOM_FILE, "w", encoding="utf-8") as fh:
         json.dump(models, fh, indent=2)
+
+
+# the attention layers LoRA should train, found by looking at the model so it works for any architecture
+# GPT-2 style models use Conv1D instead of Linear for these
+def lora_targets(model):
+    names = {n.split(".")[-1] for n, m in model.named_modules() if isinstance(m, (torch.nn.Linear, Conv1D))}
+    for pick in (["q_proj", "v_proj"], ["c_attn"], ["query", "value"], ["query_key_value"], ["qkv_proj"], ["Wqkv"]):
+        if all(name in names for name in pick):
+            return pick
+    raise ValueError("Couldn't find the attention layers to train with LoRA in this model. Try another method.")
 
 
 # what's wrong with a model folder in plain words, None if it has everything
@@ -151,14 +162,14 @@ class Experiment:
         torch.manual_seed(seed)
         self.rng = random.Random(seed)
 
-        hf_id, lora_targets = MODELS[model_name]
+        hf_id = MODELS[model_name]
         self.tok = AutoTokenizer.from_pretrained(hf_id)
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         self.model = AutoModelForCausalLM.from_pretrained(hf_id)
         if method == "LoRA":
             from peft import LoraConfig, get_peft_model  # only needed for LoRA
-            cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets,
+            cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets(self.model),
                              lora_dropout=0.0, task_type="CAUSAL_LM")
             self.model = get_peft_model(self.model, cfg)
         self.model.to(self.device)
