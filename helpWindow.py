@@ -66,6 +66,20 @@ PAGES = [
 </table>
 <p>The closer you are to a node, the slower you move, so you can get right up to a fact. Pressing a key while <b>Auto</b> is running in the walkthrough stops it, so the two don't fight over the camera.</p>
 """),
+    ('Adding your own model', """
+<h2>Adding your own model</h2>
+<p>You can teach your own model and watch it learn and forget. Open the settings, press <b>Add your own model...</b> and pick one of the two options.</p>
+<h3>From a folder</h3>
+<p>This is the usual way. The folder needs <b>config.json</b>, the weights (a <b>.safetensors</b> or <b>.bin</b> file) and the tokenizer files, like <b>tokenizer.json</b>. Models downloaded from Hugging Face, or saved with <b>save_pretrained</b>, already look like this. If something is missing, the app says what.</p>
+<h3>From a single .safetensors file</h3>
+<p>A lone weights file doesn't say what shape the model is, so you also pick which built in model it was built like. The app uses that model's shape and tokenizer and fills in your weights. It only works if your model has exactly the same size and layers as the one you pick.</p>
+<h3>What doesn't work</h3>
+<p>Quantized models (4-bit, 8-bit, GGUF) and models from Ollama can't be trained, so they can't be used here. Models that need to run their own code to load are refused for safety.</p>
+<h3>After you add it</h3>
+<p>Your model shows up in the <b>AI model</b> box under the name you gave it and gets picked. Press <b>Start over</b> to load it. Its results show up in Stats and Compare next to the built in models. <b>Remove this model</b> only takes it off the list, and your files stay where they are.</p>
+<h3>Size</h3>
+<p>Training changes every weight, so a model needs a few times its file size in memory. On a CPU, models much bigger than about a billion weights get very slow. LoRA uses less memory and finds the layers it needs on its own.</p>
+"""),
 ]
 
 
