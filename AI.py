@@ -170,10 +170,29 @@ def withContext(factB, factA):
 
 
 # where a model loads from, a Hugging Face id for the built in ones and the folder for the ones you added
+# a single weights file has no config or tokenizer, so it borrows them from the built in model it was added with
 def model_source(name):
     if name in MODELS:
         return MODELS[name]
-    return custom_models()[name]["path"]
+    entry = custom_models()[name]
+    return MODELS[entry["base"]] if "base" in entry else entry["path"]
+
+
+# the single .safetensors file of a model, None for the ones that load from a folder
+def weights_file(name):
+    entry = custom_models().get(name)
+    return entry["path"] if entry and "base" in entry else None
+
+
+# puts the weights from the file into a model that was built with the same shape
+def load_weights(model, file):
+    from safetensors.torch import load_file
+    missing, unexpected = model.load_state_dict(load_file(file), strict=False)
+    # models that share the input and output weights don't store the second copy
+    if getattr(model.config, "tie_word_embeddings", False):
+        missing = [key for key in missing if key != "lm_head.weight"]
+    if missing:
+        raise ValueError(f"The file doesn't match this model, {len(missing)} weights are missing, like {missing[0]}")
 
 
 # one model with one method and one seed, taught lesson by lesson
@@ -190,6 +209,9 @@ class Experiment:
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         self.model = AutoModelForCausalLM.from_pretrained(source)
+        weights = weights_file(model_name)
+        if weights:
+            load_weights(self.model, weights)
         if method == "LoRA":
             from peft import LoraConfig, get_peft_model  # only needed for LoRA
             cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets(self.model),
