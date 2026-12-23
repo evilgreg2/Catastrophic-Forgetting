@@ -198,6 +198,30 @@ def load_weights(model, file):
         raise ValueError(f"The file doesn't match this model, {len(missing)} weights are missing, like {missing[0]}")
 
 
+# what's wrong with a custom model's files in plain words, None if they're all there
+def check_custom_model(name):
+    entry = custom_models()[name]
+    if "base" in entry:
+        return None if Path(entry["path"]).is_file() else f"The file for {name} is gone: {entry['path']}"
+    if not Path(entry["path"]).is_dir():
+        return f"The folder for {name} is gone: {entry['path']}"
+    return check_model_folder(entry["path"])
+
+
+# the errors a custom model usually hits, said in a way you can act on, None for anything else
+def plain_load_error(err, name):
+    text = str(err)
+    if "trust_remote_code" in text:
+        return f"{name} needs to run its own code to load, and for safety the app doesn't allow that."
+    if "size mismatch" in text:
+        return f"The weights in {name} don't fit the model they were added with. Remove it and add it again with the model it was built like."
+    if "does not recognize this architecture" in text:
+        return f"The AI libraries don't know this kind of model yet, so {name} can't be loaded."
+    if isinstance(err, MemoryError) or "out of memory" in text.lower():
+        return f"Not enough memory to load {name}. Close other programs or try a smaller model."
+    return None
+
+
 # one model with one method and one seed, taught lesson by lesson
 class Experiment:
     # loads the model and sets up the facts, the first run downloads the model
@@ -207,20 +231,30 @@ class Experiment:
         torch.manual_seed(seed)
         self.rng = random.Random(seed)
 
-        source = model_source(model_name)
-        self.tok = AutoTokenizer.from_pretrained(source)
-        if self.tok.pad_token is None:
-            self.tok.pad_token = self.tok.eos_token
-        self.model = AutoModelForCausalLM.from_pretrained(source)
-        weights = weights_file(model_name)
-        if weights:
-            load_weights(self.model, weights)
-        if method == "LoRA":
-            from peft import LoraConfig, get_peft_model  # only needed for LoRA
-            cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets(self.model),
-                             lora_dropout=0.0, task_type="CAUSAL_LM")
-            self.model = get_peft_model(self.model, cfg)
-        self.model.to(self.device)
+        custom = model_name not in MODELS
+        problem = check_custom_model(model_name) if custom else None
+        if problem:
+            raise ValueError(problem)
+        try:
+            source = model_source(model_name)
+            self.tok = AutoTokenizer.from_pretrained(source)
+            if self.tok.pad_token is None:
+                self.tok.pad_token = self.tok.eos_token
+            self.model = AutoModelForCausalLM.from_pretrained(source)
+            weights = weights_file(model_name)
+            if weights:
+                load_weights(self.model, weights)
+            if method == "LoRA":
+                from peft import LoraConfig, get_peft_model  # only needed for LoRA
+                cfg = LoraConfig(r=8, lora_alpha=16, target_modules=lora_targets(self.model),
+                                 lora_dropout=0.0, task_type="CAUSAL_LM")
+                self.model = get_peft_model(self.model, cfg)
+            self.model.to(self.device)
+        except Exception as err:
+            message = plain_load_error(err, model_name) if custom else None
+            if message is None:
+                raise
+            raise ValueError(message) from err
 
         self.facts, self.links = make_curriculum(seed)
         self.lesson = 0
