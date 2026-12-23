@@ -158,7 +158,7 @@ def makeCompareTab():
 # a method with fewer than 2 lessons can't show any forgetting yet, so it's greyed out under the rest
 def fillTable(allRuns):
     table.setRowCount(0)
-    for model in shared.AI.MODELS:
+    for model in shared.AI.all_models():
         if model not in allRuns:
             continue
         runs = allRuns[model]
@@ -188,7 +188,7 @@ def addRow(values, color):
 def showCompare():
     allRuns = loadRuns()
     chart.removeAllSeries()
-    for place, model in enumerate(m for m in shared.AI.MODELS if m in allRuns):
+    for place, model in enumerate(m for m in shared.AI.all_models() if m in allRuns):
         for method, run in allRuns[model].items():
             if not run:
                 continue
