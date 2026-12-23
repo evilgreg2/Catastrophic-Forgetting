@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEasingCurve, QEvent, QPropertyAnimation, QSettings, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-                               QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
+                               QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSlider, QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
 import colors
 import compare
@@ -104,7 +104,10 @@ class MainWindow(QMainWindow):
         self.modelBox.addItems(shared.AI.all_models())
 
         self.addModelButton = QPushButton("Add your own model...")
-        self.addModelButton.clicked.connect(self.add_model)
+        menu = QMenu(self.addModelButton)
+        menu.addAction("From a folder...", self.add_model_folder)
+        menu.addAction("From a .safetensors file...", self.add_model_file)
+        self.addModelButton.setMenu(menu)
 
         self.removeModelButton = QPushButton("Remove this model")
         self.removeModelButton.clicked.connect(self.remove_model)
@@ -551,8 +554,8 @@ class MainWindow(QMainWindow):
         self.panelAnimation.setEndValue(PANEL_WIDTH if opening else 0)
         self.panelAnimation.start()
 
-    # picks a model folder, checks it has everything and saves it under a name
-    def add_model(self):
+    # picks a model folder and checks it has everything
+    def add_model_folder(self):
         folder = QFileDialog.getExistingDirectory(self, "Pick the folder your model is in")
         if not folder:
             return
@@ -560,16 +563,38 @@ class MainWindow(QMainWindow):
         if problem:
             QMessageBox.warning(self, "Can't use this folder", problem)
             return
-        name, ok = QInputDialog.getText(self, "Name your model", "Name:", text=Path(folder).name)
+        self.save_model(Path(folder).name, folder)
+
+    # a single weights file doesn't say what shape the model is, so it also asks which built in model it matches
+    def add_model_file(self):
+        file, _ = QFileDialog.getOpenFileName(self, "Pick the .safetensors file", "", "Safetensors files (*.safetensors)")
+        if not file:
+            return
+        base, ok = QInputDialog.getItem(self, "Which model is it built like?", "Same shape as:", list(shared.AI.MODELS), 0, False)
+        if ok:
+            self.save_model(Path(file).stem, file, base)
+
+    # asks for a name, saves the model under it and picks it
+    def save_model(self, suggestion, path, base=None):
+        name, ok = QInputDialog.getText(self, "Name your model", "Name:", text=suggestion)
         name = name.strip()
         if not ok or not name:
             return
         if name in shared.AI.MODELS or name in shared.AI.custom_models():
             QMessageBox.warning(self, "Name already used", f'There is already a model called "{name}".')
             return
-        shared.AI.add_custom_model(name, folder)
+        shared.AI.add_custom_model(name, path, base)
         self.refresh_models(name)
         self.show_message(f"Added {name} and picked it. Press Start over to load it.")
+
+    # fills the model box again after the list changed and puts the pick back
+    def refresh_models(self, pick):
+        self.modelBox.blockSignals(True)
+        self.modelBox.clear()
+        self.modelBox.addItems(shared.AI.all_models())
+        self.modelBox.setCurrentText(pick)
+        self.modelBox.blockSignals(False)
+        self.sync_buttons()
 
     # takes the picked model off the list, the files stay where they are
     def remove_model(self):
@@ -580,15 +605,6 @@ class MainWindow(QMainWindow):
         shared.AI.remove_custom_model(name)
         self.refresh_models(next(iter(shared.AI.MODELS)))
         self.show_message(f"Removed {name} from your models.")
-
-    # fills the model box again after the list changed and puts the pick back
-    def refresh_models(self, pick):
-        self.modelBox.blockSignals(True)
-        self.modelBox.clear()
-        self.modelBox.addItems(shared.AI.all_models())
-        self.modelBox.setCurrentText(pick)
-        self.modelBox.blockSignals(False)
-        self.sync_buttons()
 
     # remembers the choice between launches
     def hide_hint_forever(self):

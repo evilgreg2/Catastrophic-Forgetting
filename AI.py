@@ -105,9 +105,12 @@ def all_models():
     return list(MODELS) + list(custom_models())
 
 
-def add_custom_model(name, path):
+# base is the built in model a single weights file gets its shape and tokenizer from
+def add_custom_model(name, path, base=None):
     models = custom_models()
     models[name] = {"path": str(path)}
+    if base:
+        models[name]["base"] = base
     save_custom_models(models)
 
 
