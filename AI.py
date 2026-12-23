@@ -111,6 +111,12 @@ def add_custom_model(name, path):
     save_custom_models(models)
 
 
+def remove_custom_model(name):
+    models = custom_models()
+    del models[name]
+    save_custom_models(models)
+
+
 # makes the invented facts and the links between them, same seed gives the same facts
 def make_curriculum(seed):
     rng = random.Random(seed)

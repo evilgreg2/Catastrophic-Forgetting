@@ -106,6 +106,9 @@ class MainWindow(QMainWindow):
         self.addModelButton = QPushButton("Add your own model...")
         self.addModelButton.clicked.connect(self.add_model)
 
+        self.removeModelButton = QPushButton("Remove this model")
+        self.removeModelButton.clicked.connect(self.remove_model)
+
         self.methodCard = QLabel()
         self.methodCard.setObjectName("card")
         self.methodCard.setWordWrap(True)
@@ -500,6 +503,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(QLabel("AI model"))
         layout.addWidget(self.modelBox)
         layout.addWidget(self.addModelButton)
+        layout.addWidget(self.removeModelButton)
         layout.addSpacing(SPACE_MEDIUM)
         add_setting(layout, "Way of learning", self.methodBox)
         layout.addWidget(self.methodCard)
@@ -566,6 +570,16 @@ class MainWindow(QMainWindow):
         shared.AI.add_custom_model(name, folder)
         self.refresh_models(name)
         self.show_message(f"Added {name} and picked it. Press Start over to load it.")
+
+    # takes the picked model off the list, the files stay where they are
+    def remove_model(self):
+        name = self.modelBox.currentText()
+        answer = QMessageBox.question(self, "Remove model", f'Remove "{name}" from the list? Your files are not deleted.')
+        if answer != QMessageBox.Yes:
+            return
+        shared.AI.remove_custom_model(name)
+        self.refresh_models(next(iter(shared.AI.MODELS)))
+        self.show_message(f"Removed {name} from your models.")
 
     # fills the model box again after the list changed and puts the pick back
     def refresh_models(self, pick):
@@ -756,6 +770,7 @@ class MainWindow(QMainWindow):
         loaded = self.experiment
         stale = loaded is not None and (loaded.model_name, loaded.method, loaded.seed) != (
             self.modelBox.currentText(), self.methodBox.currentText(), self.seedBox.value())
+        self.removeModelButton.setEnabled(not self.busy and self.modelBox.currentText() not in shared.AI.MODELS)
         self.runButton.setEnabled(not self.busy and not stale)
         self.restartButton.setEnabled(not self.busy)
         self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Start over")
