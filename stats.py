@@ -42,6 +42,8 @@ def makeStatsTab():
     scroll = QScrollArea()
     scroll.setObjectName("statsScroll")
     scroll.setWidget(tab)
+    # setWidget turns this on, which paints the page in the system's window color
+    tab.setAutoFillBackground(False)
     scroll.setWidgetResizable(True)
     scroll.setFrameShape(QScrollArea.NoFrame)
 
