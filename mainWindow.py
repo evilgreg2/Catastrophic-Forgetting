@@ -117,7 +117,7 @@ class MainWindow(QMainWindow):
         self.methodCard.setWordWrap(True)
 
         self.restartButton = QPushButton("Start over")
-        self.runButton = QPushButton("Teach next lesson")
+        self.runButton = QPushButton("Teach lesson")
 
         self.historyLabel = QLabel("History 0/0")
         self.historySlider = QSlider(Qt.Horizontal)
@@ -346,7 +346,7 @@ class MainWindow(QMainWindow):
         self.hint.setObjectName("hint")
         hint_row = QHBoxLayout(self.hint)
         hint_row.setContentsMargins(SPACE_LARGE, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
-        hint_text = QLabel("New here? Press Teach next lesson to start. The Help button explains what you're looking at.")
+        hint_text = QLabel("New here? Press Teach lesson to start. The Help button explains what you're looking at.")
         hint_text.setWordWrap(True)
         openHelp = QPushButton("Open help")
         openHelp.clicked.connect(self.open_help)
@@ -735,7 +735,7 @@ class MainWindow(QMainWindow):
         self.show_message(f"Ready on {experiment.device.upper()}: {experiment.model_name}, "
                           f"{experiment.method}, seed {experiment.seed}.")
         self.show_message(shared.AI.METHOD_TIPS[experiment.method])
-        self.show_message("Press Teach next lesson to teach lesson 1.")
+        self.show_message("Press Teach lesson to teach lesson 1.")
         self.sync_buttons()
 
     # teaches the next lesson with whatever learning rate and epochs are set
@@ -790,3 +790,4 @@ class MainWindow(QMainWindow):
         self.runButton.setEnabled(not self.busy and not stale)
         self.restartButton.setEnabled(not self.busy)
         self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Start over")
+        self.runButton.setText("Teach next lesson" if loaded and loaded.lesson else "Teach lesson")
