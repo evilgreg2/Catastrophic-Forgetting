@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPu
 
 import colors
 import graph
-from shared import FONT_BIG, FONT_SMALL, SPACE_LARGE
+from shared import FONT_BIG, SPACE_LARGE
 
 forgetDrop = 20
 tourMin = 5
@@ -29,21 +29,13 @@ onFactClick = None
 def makeStatsTab():
     global summary, pages
     pages = QStackedWidget()
-    summary = QLabel("Teach a lesson to see what the AI learned and forgot.")
+    summary = QLabel()
     summary.setWordWrap(True)
-    why = QLabel("Why does it forget? The AI learns by nudging its numbers a little. Every new lesson nudges them to fit the new facts, "
-                 "which can overwrite the numbers that held older facts. That is called catastrophic forgetting.")
-    why.setWordWrap(True)
-    caption = QLabel("The white line is what the AI already knew. It falls each time it learns something new.")
-    caption.setWordWrap(True)
-    caption.setStyleSheet("color: #777777;")
-    why.setStyleSheet("color: #777777;")
-
     tab = QWidget()
     layout = QVBoxLayout(tab)
     layout.setSpacing(SPACE_LARGE)
     layout.addWidget(makeSection("Latest lesson", makeNumberCards(), summary))
-    layout.addWidget(makeSection("Over time", makeForgettingChart(), caption, why))
+    layout.addWidget(makeSection("Over time", makeForgettingChart()))
     layout.addWidget(makeSection("Facts", makeTableFilter(), makeFactsTable()), 1)
 
     # the page is taller than a small window, so it scrolls
@@ -53,7 +45,7 @@ def makeStatsTab():
     scroll.setWidgetResizable(True)
     scroll.setFrameShape(QScrollArea.NoFrame)
 
-    empty = QLabel("Nothing to show yet.\nTeach the first lesson and what the AI learned and forgot will show up here.")
+    empty = QLabel("Nothing to show yet")
     empty.setAlignment(Qt.AlignCenter)
     empty.setStyleSheet(f"color: {colors.MUTED};")
     pages.addWidget(empty)
@@ -214,6 +206,7 @@ def showStats(history):
     updateNumberCards(stats)
     fillFactsTable(history)
     summary.setText(verdictText(history))
+    summary.setVisible(bool(summary.text()))
     pages.setCurrentIndex(0 if len(history) < 2 else 1)
 
 
@@ -304,10 +297,8 @@ def makeNumberCards():
     row = QWidget()
     layout = QHBoxLayout(row)
     layout.setContentsMargins(0, 0, 0, 0)
-    cards = [("learned", "New facts learned", "The facts taught in this lesson."),
-             ("kept", "Older facts still remembered", f"Older facts that haven't dropped more than {forgetDrop} points from their best."),
-             ("forgotten", "Older facts forgotten", f"Older facts that have dropped more than {forgetDrop} points from their best.")]
-    for key, title, explain in cards:
+    cards = [("learned", "New facts learned"), ("kept", "Older facts still remembered"), ("forgotten", "Older facts forgotten")]
+    for key, title in cards:
         card = QWidget()
         card.setStyleSheet("background-color: #141414;")
         box = QVBoxLayout(card)
@@ -315,12 +306,8 @@ def makeNumberCards():
         numbers[key].setStyleSheet(f"font-size: {FONT_BIG}px;")
         caption = QLabel(title)
         caption.setStyleSheet("color: #777777;")
-        note = QLabel(explain)
-        note.setWordWrap(True)
-        note.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
         box.addWidget(numbers[key])
         box.addWidget(caption)
-        box.addWidget(note)
         layout.addWidget(card)
     return row
 
@@ -342,10 +329,8 @@ def updateNumberCards(stats):
 
 # one line about how the first lesson's facts are holding up
 def verdictText(history):
-    if len(history) < 2:
-        return "Teach a lesson to see what the AI learned and forgot."
-    if len(history) == 2:
-        return "The first lesson is learned. Run another lesson to see what the AI forgets."
+    if len(history) < 3:
+        return ""
     total = lost = 0
     for name, data in history[-1]["nodes"].items():
         if graph.factInfo[name]["lesson"] != 1:

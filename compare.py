@@ -117,7 +117,7 @@ def makeCompareTab():
     confidence.setRange(0, 100)
     confidence.setTickCount(6)
     confidence.setLabelFormat("%d")
-    confidence.setTitleText("Confidence (%)")
+    confidence.setTitleText("Confidence in lesson 1 facts (%)")
     for axis in (lessons, confidence):
         axis.setLabelsColor(QColor("#e6e6e6"))
         axis.setTitleBrush(QBrush(QColor("#777777")))
@@ -207,6 +207,6 @@ def showCompare():
     axes[0].setTickCount(max(2, longest))
     fillTable(allRuns)
     if allRuns:
-        note.setText("How sure the AI still is of the facts from lesson 1, for every model and method that has been run")
+        note.setText("")
     else:
-        note.setText("Nothing to compare yet. Finish all the lessons with a method and it shows up here.")
+        note.setText("Nothing to compare yet")

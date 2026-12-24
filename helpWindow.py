@@ -28,6 +28,7 @@ PAGES = [
 <h2>Why it forgets</h2>
 <p>An AI learns by nudging a lot of numbers a little bit. Every lesson nudges them so the new facts fit.</p>
 <p>The same numbers also hold the older facts, so a nudge for something new can overwrite something old. That is called <b>catastrophic forgetting</b>.</p>
+<p>The Stats tab counts a fact as forgotten once it drops more than 20 points from its best. In the table, a drop of 20 to 50 points says <b>Fading</b>, and a bigger one says <b>Forgotten</b>.</p>
 <h3>How you can see it</h3>
 <p>The facts here are invented, so the AI cannot know them from before. Any drop in how sure it is of an older fact is forgetting, and nothing else.</p>
 <p>On the web, a node turning red and sinking means the AI has mostly lost that fact. The Stats tab counts how many have gone, and <b>Why?</b> in the walkthrough explains each one.</p>
