@@ -50,6 +50,7 @@ PAGES = [
 <h3>Looking around the web</h3>
 <p>Drag with the left mouse button to turn the view. Scroll to zoom in toward the mouse, and scroll back to zoom out. <b>Reset camera</b> goes back to where you started, and <b>Fit whole web</b> zooms out until every fact fits.</p>
 <h3>Facts</h3>
+<p>Higher nodes are more sure. A line joins facts that share a name, and a stronger line means one fact leans on the other.</p>
 <p>Hover a node to read its fact. Click a node to pick it and the facts it connects to, and click it again, or empty space, to put everything back. The <b>Find a fact</b> box lights up every fact that has your word in it.</p>
 <h3>Walkthrough</h3>
 <p>After a lesson, <b>Walk through what changed</b> flies to each older fact that moved. <b>Next</b> goes to the next fact, <b>Auto</b> keeps going on its own, and <b>Why?</b> shows what pushed the fact out.</p>

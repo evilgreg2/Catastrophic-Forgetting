@@ -12,7 +12,7 @@ import helpWindow
 import nodeSystem
 import shared
 import stats
-from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_LARGE, SPACE_MEDIUM, SPACE_SMALL, SPACE_TINY, WINDOW_SIZE, Worker
+from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_LARGE, SPACE_MEDIUM, SPACE_SMALL, WINDOW_SIZE, Worker
 
 
 # plain explanation of each method for the card in the settings panel
@@ -134,10 +134,7 @@ class MainWindow(QMainWindow):
 
         self.tourButton = QPushButton("Walk through what changed")
         self.tourButton.setCheckable(True)
-        self.tourNote = QLabel("Flies to each older fact that changed and shows how sure the AI was before and after, and why it moved.")
-        self.tourNote.setWordWrap(True)
-        self.tourNote.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
-        self.show_tour_button(False)
+        self.tourButton.hide()
         self.tourButton.toggled.connect(self.toggle_tour)
 
         self.whyButton = QPushButton("Why?")
@@ -176,11 +173,6 @@ class MainWindow(QMainWindow):
 
 
 
-
-    # the button and the line explaining it show up together
-    def show_tour_button(self, shown):
-        self.tourButton.setVisible(shown)
-        self.tourNote.setVisible(shown)
 
     # starts or ends the walk through the facts that changed in the latest lesson
     def toggle_tour(self, on):
@@ -418,36 +410,21 @@ class MainWindow(QMainWindow):
 
 
 
-    # a row of color dots with the confidence under each so the node colors make sense
+    # a row of color dots so the node colors make sense, hover one for the number
     def build_legend(self):
         box = QWidget()
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(SPACE_SMALL)
-
-        title = QLabel("Node color is how sure the AI is, red means forgotten")
-        title.setWordWrap(True)
-        title.setStyleSheet("color: #777777;")
-        layout.addWidget(title)
-
-        row = QHBoxLayout()
+        row = QHBoxLayout(box)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(SPACE_SMALL)
+        row.addWidget(heading("Forgotten"))
         for label, color in nodeSystem.legendColors():
-            col = QVBoxLayout()
-            col.setSpacing(SPACE_TINY)
             dot = QLabel()
             dot.setFixedSize(12, 12)
             dot.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #3a3a3a; border-radius: 6px;")
-            text = QLabel(label)
-            text.setStyleSheet(f"color: #777777; font-size: {FONT_SMALL}px;")
-            col.addWidget(dot, 0, Qt.AlignHCenter)
-            col.addWidget(text, 0, Qt.AlignHCenter)
-            row.addLayout(col)
-        layout.addLayout(row)
-
-        reading = QLabel("Higher nodes are more sure. A line joins facts that share a name, and a stronger line means one fact leans on the other.")
-        reading.setWordWrap(True)
-        reading.setStyleSheet(f"color: {colors.MUTED}; font-size: {FONT_SMALL}px;")
-        layout.addWidget(reading)
+            dot.setToolTip(f"{label} sure")
+            row.addWidget(dot)
+        row.addWidget(heading("Sure"))
+        row.addStretch()
         return box
 
     # settings button and node info on top, history slider and run buttons on the bottom
@@ -472,7 +449,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.make_section("View", self.tourButton, self.tourNote, self.tourRow, self.resetCamButton, self.fitButton,
+        layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
                                                     self.speedLabel, self.speedSlider))
         layout.addWidget(self.make_section("Past lessons", self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
@@ -677,7 +654,7 @@ class MainWindow(QMainWindow):
         else:
             self.lessonText = f"Lesson {lesson} is done. None of the older facts moved more than {stats.tourMin} points."
         self.story = self.lessonText
-        self.show_tour_button(True)
+        self.tourButton.show()
         nodeSystem.selectNode(None)
 
         self.historySlider.setMaximum(len(graph.history) - 1)
@@ -711,7 +688,7 @@ class MainWindow(QMainWindow):
         self.experiment = None
         self.show_run_status()
         self.tourButton.setChecked(False)
-        self.show_tour_button(False)
+        self.tourButton.hide()
         self.runButton.show()
         self.log.clear()
         self.searchBox.clear()
@@ -745,7 +722,7 @@ class MainWindow(QMainWindow):
             self.show_message("The model isn't loaded yet.")
             return
         self.tourButton.setChecked(False)
-        self.show_tour_button(False)
+        self.tourButton.hide()
         self.show_message(f"Teaching lesson {self.experiment.lesson + 1}...")
         self.start_task(self.experiment.teach_next_lesson, self.show_lesson_result,
                         self.learningRateBox.value(), self.epochsBox.value())

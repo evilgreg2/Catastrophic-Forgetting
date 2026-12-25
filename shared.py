@@ -141,6 +141,8 @@ QPushButton:focus { border-color: $MUTED; }
 QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
 
+QToolTip { background-color: $RAISED; color: $TEXT; border: 1px solid $EDGE; padding: ${SPACE_SMALL}px; }
+
 QMenu { background-color: $RAISED; border: 1px solid $EDGE; padding: ${SPACE_SMALL}px; }
 QMenu::item { padding: ${SPACE_SMALL}px ${SPACE_LARGE}px; border-radius: 4px; }
 QMenu::item:selected { background-color: $RAISED_PRESSED; }
