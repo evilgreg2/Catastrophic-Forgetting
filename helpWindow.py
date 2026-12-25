@@ -16,7 +16,7 @@ PAGES = [
 <h2>Quick start</h2>
 <p>You teach a small AI a set of made up facts, a lesson at a time, and watch what it forgets along the way.</p>
 <ol>
-<li>Wait for the terminal to say the model is ready. The first time, the model has to download.</li>
+<li>Wait for the bar at the bottom to stop saying the model is loading. The first time, the model has to download.</li>
 <li>Press <b>Teach lesson</b>. Lesson 1 teaches the AI ten new facts, and each fact shows up as a node in the web.</li>
 <li>Press <b>Teach next lesson</b>. Lesson 2 teaches ten more, and the AI may lose some of the first ten while it does.</li>
 <li>Press <b>Walk through what changed</b> to fly to each older fact that moved and see why.</li>

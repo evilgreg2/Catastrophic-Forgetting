@@ -399,6 +399,7 @@ class MainWindow(QMainWindow):
         self.log.setReadOnly(True)
         self.log.setMinimumHeight(60)
         layout.addWidget(self.log, 1)
+        self.foldButton.setChecked(True)
 
         return layout
 
@@ -605,6 +606,9 @@ class MainWindow(QMainWindow):
     # adds a line to the terminal log
     def show_message(self, text):
         self.log.appendPlainText(text)
+        # problems only get printed here, so it can't stay folded for them
+        if text.startswith(("ERROR", "WARNING")):
+            self.foldButton.setChecked(False)
 
     # prints the lesson results and updates the graph with them
     def show_lesson_result(self, result):
@@ -619,7 +623,7 @@ class MainWindow(QMainWindow):
         weakest = sorted(result["facts"], key=lambda fact: fact["confidence"])[:3]
         self.show_message("Weakest facts: " + ", ".join(
             f"{fact['subject']} ({fact['confidence']:.0%})" for fact in weakest))
-        self.show_message(f"Saved to {shared.AI.RESULTS_FILE}")
+        self.show_message(f"Saved to {shared.AI.RESULTS_FILE.name}")
 
         if not self.graphBuilt:
             graph.loadGraph(self.experiment.facts, self.experiment.links)
@@ -717,6 +721,7 @@ class MainWindow(QMainWindow):
         self.tourButton.setChecked(False)
         self.tourButton.hide()
         self.show_message(f"Teaching lesson {self.experiment.lesson + 1}...")
+        self.runStatus.setText(f"Teaching lesson {self.experiment.lesson + 1}...")
         self.start_task(self.experiment.teach_next_lesson, self.show_lesson_result,
                         self.learningRateBox.value(), self.epochsBox.value())
 
@@ -737,6 +742,7 @@ class MainWindow(QMainWindow):
     def on_failed(self, error):
         self.set_busy(False)
         self.show_message(f"ERROR: {error}")
+        self.runStatus.setText("Something went wrong, the terminal says what")
 
     # can't press run or restart while something is already running
     def set_busy(self, busy):
