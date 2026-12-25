@@ -161,8 +161,6 @@ class MainWindow(QMainWindow):
         self.fitButton = QPushButton("Fit whole web")
         self.fitButton.clicked.connect(self.fit_web)
 
-        self.countLabel = QLabel("Nodes: 0\nConnections: 0")
-
         self.searchBox = QLineEdit()
         self.searchBox.setPlaceholderText("Find a fact")
         self.searchBox.setClearButtonEnabled(True)
@@ -378,7 +376,7 @@ class MainWindow(QMainWindow):
         nodeSystem.onHover = self.show_hover
         nodeSystem.onSelect = self.show_info
         self.searchBox.textChanged.connect(self.show_matches)
-        nodeSystem.onCount = lambda nodes, conns: self.countLabel.setText(f"Nodes: {nodes}\nConnections: {conns}")
+        nodeSystem.onCount = lambda nodes, conns: self.tabs.setTabToolTip(0, f"{nodes} facts, {conns} connections")
         self.tabs = QTabWidget()
         self.tabs.addTab(self.graphArea, "Web")
         self.tabs.addTab(stats.makeStatsTab(), "Stats")
@@ -447,7 +445,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
         layout.addWidget(self.nodeInfo, 1)
-        layout.addWidget(self.countLabel)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
                                                     self.speedLabel, self.speedSlider))
