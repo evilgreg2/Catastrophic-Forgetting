@@ -665,6 +665,7 @@ class MainWindow(QMainWindow):
         nodeSystem.showConnections()
         graph.saveHistory()
         stats.showStats(graph.history)
+        self.hint.hide()
         self.show_message(stats.summaryText(stats.lessonStats(graph.history)))
 
         self.tour = stats.changedFacts(graph.history)
