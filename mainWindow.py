@@ -119,7 +119,7 @@ class MainWindow(QMainWindow):
         self.restartButton = QPushButton("Start over")
         self.runButton = QPushButton("Teach lesson")
 
-        self.historyLabel = QLabel("History 0/0")
+        self.historyLabel = QLabel("Past lessons 0/0")
         self.historySlider = QSlider(Qt.Horizontal)
         self.historySlider.setRange(0, 0)
 
@@ -351,9 +351,6 @@ class MainWindow(QMainWindow):
         self.hint.setVisible(not QSettings("Recall", "Recall").value("hideHint", False, type=bool))
         layout.addWidget(self.hint)
 
-        self.titleLabel = QLabel(" Node Graph ")
-        layout.addWidget(self.titleLabel)
-
         self.graphArea = graph.Graph3D()
         self.graphArea.setObjectName("graphArea")
         self.graphArea.setMinimumSize(300, 200)
@@ -447,8 +444,8 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.nodeInfo, 1)
         layout.addWidget(self.build_legend())
         layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
-                                                    self.speedLabel, self.speedSlider))
-        layout.addWidget(self.make_section("Past lessons", self.historyLabel, self.historySlider))
+                                                    self.speedLabel, self.speedSlider,
+                                                    self.historyLabel, self.historySlider))
         layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
         return sidebar
 
@@ -477,7 +474,6 @@ class MainWindow(QMainWindow):
         add_setting(layout, "How fast it learns", self.learningRateBox)
         add_setting(layout, "Practice rounds per lesson", self.epochsBox)
         layout.addWidget(heading("Model"))
-        layout.addWidget(QLabel("AI model"))
         layout.addWidget(self.modelBox)
         layout.addWidget(self.addModelButton)
         layout.addWidget(self.removeModelButton)
@@ -676,7 +672,7 @@ class MainWindow(QMainWindow):
 
     # the label also has to follow the slider's range, a new lesson makes the last number grow
     def show_history_label(self, *args):
-        self.historyLabel.setText(f"History {self.historySlider.value()}/{self.historySlider.maximum()}")
+        self.historyLabel.setText(f"Past lessons {self.historySlider.value()}/{self.historySlider.maximum()}")
 
     # throws out the current run and loads a fresh model
     def restart_training(self):
@@ -697,7 +693,7 @@ class MainWindow(QMainWindow):
         self.graphBuilt = False
         self.historySlider.setMaximum(0)
         self.historySlider.setValue(0)
-        self.historyLabel.setText("History 0/0")
+        self.historyLabel.setText("Past lessons 0/0")
         self.show_message(f"Loading {model} ({method}). The first time, the model downloads, "
                           f"so this can take a while...")
         self.start_task(shared.AI.Experiment, self.on_experiment_loaded, model, method, self.seedBox.value())
