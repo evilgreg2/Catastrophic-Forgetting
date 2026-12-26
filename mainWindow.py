@@ -391,6 +391,7 @@ class MainWindow(QMainWindow):
         controls = QHBoxLayout()
         controls.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
         controls.setSpacing(SPACE_MEDIUM)
+        controls.addWidget(self.build_legend())
         controls.addStretch()
         controls.addWidget(self.resetCamButton)
         controls.addWidget(self.fitButton)
@@ -442,10 +443,9 @@ class MainWindow(QMainWindow):
             dot.setToolTip(f"{label} sure")
             row.addWidget(dot)
         row.addWidget(heading("Sure"))
-        row.addStretch()
         return box
 
-    # run buttons, settings and node info on top, the color key on the bottom
+    # run buttons and settings on top, then the node info and walkthrough
     def build_sidebar(self):
         self.settingsButton = QPushButton("Settings")
 
@@ -470,20 +470,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.tourButton)
         layout.addWidget(self.tourRow)
         layout.addStretch()
-        layout.addWidget(self.build_legend())
         return sidebar
-
-    # a titled group of controls with a thin line above it
-    def make_section(self, title, *widgets):
-        box = QWidget()
-        box.setObjectName("section")
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(0, SPACE_MEDIUM, 0, 0)
-        layout.setSpacing(SPACE_SMALL)
-        layout.addWidget(heading(title))
-        for widget in widgets:
-            layout.addWidget(widget)
-        return box
 
     # the settings panel that slides out next to the sidebar, starts closed
     def build_settings_panel(self):

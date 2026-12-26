@@ -118,7 +118,6 @@ QScrollArea#statsScroll, QScrollArea#statsScroll QWidget#qt_scrollarea_viewport 
 QLabel#card { background-color: $RAISED; border: 1px solid $EDGE; border-radius: 6px; padding: ${SPACE_MEDIUM}px; color: $TEXT_SOFT; }
 QWidget#hint { background-color: $PANEL; border: 1px solid $LINE; border-radius: 6px; }
 QWidget#sidebar { border: 1px solid $LINE; border-radius: 6px; }
-QWidget#section { border-top: 1px solid $LINE; }
 QScrollArea#settingsPanel { border: none; }
 
 QWidget#graphArea { background-color: $BG; border: 1px solid $LINE; }
