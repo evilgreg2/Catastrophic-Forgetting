@@ -140,6 +140,10 @@ QPushButton:checked { background-color: $RAISED_PRESSED; border-color: $TEXT; }
 QPushButton:focus { border-color: $MUTED; }
 QPushButton#fold { padding: ${SPACE_TINY}px ${SPACE_MEDIUM}px; }
 QPushButton:disabled { background-color: $LINE; color: $MUTED; }
+QPushButton#primary { background-color: $TEXT; color: $BG; border-color: $TEXT; font-weight: bold; }
+QPushButton#primary:hover { background-color: #ffffff; }
+QPushButton#primary:pressed { background-color: $TEXT_SOFT; }
+QPushButton#primary:disabled { background-color: $LINE; color: $MUTED; border-color: $EDGE; }
 
 QToolTip { background-color: $RAISED; color: $TEXT; border: 1px solid $EDGE; padding: ${SPACE_SMALL}px; }
 

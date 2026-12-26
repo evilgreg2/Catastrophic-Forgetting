@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
 
         self.restartButton = QPushButton("Start over")
         self.runButton = QPushButton("Teach lesson")
+        self.runButton.setObjectName("primary")
 
         self.historyLabel = QLabel("Past lessons 0/0")
         self.historySlider = QSlider(Qt.Horizontal)
@@ -423,7 +424,7 @@ class MainWindow(QMainWindow):
         row.addStretch()
         return box
 
-    # settings button and node info on top, history slider and run buttons on the bottom
+    # run buttons, settings and node info on top, history slider on the bottom
     def build_sidebar(self):
         self.settingsButton = QPushButton("Settings")
 
@@ -439,6 +440,8 @@ class MainWindow(QMainWindow):
         top = QHBoxLayout()
         top.addWidget(self.settingsButton)
         top.addWidget(self.helpButton)
+        layout.addWidget(self.runButton)
+        layout.addWidget(self.restartButton)
         layout.addLayout(top)
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
@@ -447,7 +450,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
                                                     self.speedLabel, self.speedSlider,
                                                     self.historyLabel, self.historySlider))
-        layout.addWidget(self.make_section("Run", self.restartButton, self.runButton))
         return sidebar
 
     # a titled group of controls with a thin line above it
