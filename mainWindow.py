@@ -773,7 +773,8 @@ class MainWindow(QMainWindow):
         loaded = self.experiment
         stale = loaded is not None and (loaded.model_name, loaded.method, loaded.seed) != (
             self.modelBox.currentText(), self.methodBox.currentText(), self.seedBox.value())
-        self.removeModelButton.setEnabled(not self.busy and self.modelBox.currentText() not in shared.AI.MODELS)
+        self.removeModelButton.setVisible(self.modelBox.currentText() not in shared.AI.MODELS)
+        self.removeModelButton.setEnabled(not self.busy)
         self.runButton.setEnabled(not self.busy and not stale)
         self.restartButton.setEnabled(not self.busy)
         self.restartButton.setText(f"Restart with {self.methodBox.currentText()}" if stale else "Start over")
