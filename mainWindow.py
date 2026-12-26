@@ -128,6 +128,7 @@ class MainWindow(QMainWindow):
         self.speedSlider = QSlider(Qt.Horizontal)
         self.speedSlider.setRange(1, 30)
         self.speedSlider.setValue(10)
+        self.speedSlider.setFixedWidth(140)
 
         self.nodeInfo = QLabel()
         self.nodeInfo.setWordWrap(True)
@@ -376,7 +377,21 @@ class MainWindow(QMainWindow):
         self.searchBox.textChanged.connect(self.show_matches)
         nodeSystem.onCount = lambda nodes, conns: self.tabs.setTabToolTip(0, f"{nodes} facts, {conns} connections")
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.graphArea, "Web")
+        web = QWidget()
+        web_box = QVBoxLayout(web)
+        web_box.setContentsMargins(0, 0, 0, 0)
+        web_box.setSpacing(0)
+        web_box.addWidget(self.graphArea, 1)
+        controls = QHBoxLayout()
+        controls.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
+        controls.setSpacing(SPACE_MEDIUM)
+        controls.addStretch()
+        controls.addWidget(self.resetCamButton)
+        controls.addWidget(self.fitButton)
+        controls.addWidget(self.speedLabel)
+        controls.addWidget(self.speedSlider)
+        web_box.addLayout(controls)
+        self.tabs.addTab(web, "Web")
         self.tabs.addTab(stats.makeStatsTab(), "Stats")
         self.compareTab = compare.makeCompareTab()
         self.tabs.addTab(self.compareTab, "Compare")
@@ -445,11 +460,13 @@ class MainWindow(QMainWindow):
         layout.addLayout(top)
         layout.addWidget(self.searchBox)
         layout.addWidget(self.matchLabel)
-        layout.addWidget(self.nodeInfo, 1)
+        layout.addWidget(self.nodeInfo)
+        layout.addWidget(self.tourButton)
+        layout.addWidget(self.tourRow)
+        layout.addStretch()
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.make_section("View", self.tourButton, self.tourRow, self.resetCamButton, self.fitButton,
-                                                    self.speedLabel, self.speedSlider,
-                                                    self.historyLabel, self.historySlider))
+        layout.addWidget(self.historyLabel)
+        layout.addWidget(self.historySlider)
         return sidebar
 
     # a titled group of controls with a thin line above it
