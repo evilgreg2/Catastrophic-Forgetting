@@ -226,6 +226,7 @@ def makeFactsTable():
     table = QTableWidget(0, 5)
     table.setHorizontalHeaderLabels(["Learned in lesson", "Fact", "Now", "Change", "Status"])
     table.verticalHeader().hide()
+    table.setMinimumHeight(260)
     table.setEditTriggers(QTableWidget.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectRows)
     table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
