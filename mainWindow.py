@@ -382,6 +382,12 @@ class MainWindow(QMainWindow):
         web_box.setContentsMargins(0, 0, 0, 0)
         web_box.setSpacing(0)
         web_box.addWidget(self.graphArea, 1)
+        timeline = QHBoxLayout()
+        timeline.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, 0)
+        timeline.setSpacing(SPACE_MEDIUM)
+        timeline.addWidget(self.historyLabel)
+        timeline.addWidget(self.historySlider, 1)
+        web_box.addLayout(timeline)
         controls = QHBoxLayout()
         controls.setContentsMargins(SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM, SPACE_MEDIUM)
         controls.setSpacing(SPACE_MEDIUM)
@@ -439,7 +445,7 @@ class MainWindow(QMainWindow):
         row.addStretch()
         return box
 
-    # run buttons, settings and node info on top, history slider on the bottom
+    # run buttons, settings and node info on top, the color key on the bottom
     def build_sidebar(self):
         self.settingsButton = QPushButton("Settings")
 
@@ -465,8 +471,6 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.tourRow)
         layout.addStretch()
         layout.addWidget(self.build_legend())
-        layout.addWidget(self.historyLabel)
-        layout.addWidget(self.historySlider)
         return sidebar
 
     # a titled group of controls with a thin line above it
