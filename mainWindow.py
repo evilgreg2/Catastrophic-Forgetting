@@ -405,6 +405,7 @@ class MainWindow(QMainWindow):
         self.compareTab = compare.makeCompareTab()
         self.tabs.addTab(self.compareTab, "Compare")
         stats.onFactClick = self.jump_to_fact
+        self.tabs.currentChanged.connect(self.fade_tab)
         layout.addWidget(self.tabs, 1)
 
 
@@ -606,6 +607,24 @@ class MainWindow(QMainWindow):
             self.helpWin = helpWindow.HelpWindow(self)
         self.helpWin.show()
         self.helpWin.raise_()
+
+    # a black cover over the new page that fades off, an effect on the page itself would fight with the hover label's
+    def fade_tab(self):
+        cover = QWidget(self.tabs)
+        cover.setAttribute(Qt.WA_TransparentForMouseEvents)
+        cover.setAttribute(Qt.WA_StyledBackground)
+        cover.setStyleSheet(f"background-color: {colors.BG};")
+        top = self.tabs.tabBar().height()
+        cover.setGeometry(0, top, self.tabs.width(), self.tabs.height() - top)
+        effect = QGraphicsOpacityEffect(cover)
+        cover.setGraphicsEffect(effect)
+        cover.show()
+        fade = QPropertyAnimation(effect, b"opacity", cover)
+        fade.setDuration(220)
+        fade.setStartValue(1.0)
+        fade.setEndValue(0.0)
+        fade.finished.connect(cover.deleteLater)
+        fade.start()
 
     # slides the log away so the graph gets its space back
     def fold_terminal(self, folded):
