@@ -51,6 +51,7 @@ lit = set()
 targetConfidence = {}
 pulseAnim = None
 pulseRings = []
+slideAnim = None
 
 # Node Color Settings
 redBelow = 0.4
@@ -434,9 +435,9 @@ def drift():
     if now - lastRedraw < redrawGap:
         return
     lastRedraw = now
-    for pair, args in lineArgs.items():
+    for pair, strength in lineArgs.items():
         if pair not in connectionQueue and not lines[pair].isHidden():
-            drawLine(pair, args[0], 1.0, args[1])
+            drawLine(pair, strength)
 
 
 # Draws nodes
@@ -478,6 +479,8 @@ def drawNodes(view):
 def clearGraph():
     global selected, hoverName
     stopPulse()
+    if slideAnim:
+        slideAnim.stop()
     graph.clearGraph()
     selected = None
     lit.clear()
@@ -551,12 +554,11 @@ def lineLook(strength):
 
 
 # draws (or redraws) the line for one pair, t is how far along it is so it can grow out of the first node
-def drawLine(pair, strength, t=1.0, source=None):
-    source = source or nodes
+def drawLine(pair, strength, t=1.0):
     if pair in lines:
         lines[pair].removeNode()
-    x1, y1, z1 = spot(pair[0], graph.worldPos(source[pair[0]]))
-    x2, y2, z2 = spot(pair[1], graph.worldPos(source[pair[1]]))
+    x1, y1, z1 = spot(pair[0], basePos[pair[0]])
+    x2, y2, z2 = spot(pair[1], basePos[pair[1]])
     width, alpha = lineLook(strength)
 
     # start and end at the edge of each ball so nothing shows inside them
@@ -576,7 +578,7 @@ def drawLine(pair, strength, t=1.0, source=None):
     line.setDepthWrite(False)
     lines[pair] = line
     lineWidths[pair] = width
-    lineArgs[pair] = (strength, None if source is nodes else source)
+    lineArgs[pair] = strength
     styleLine(pair)
 
 
@@ -690,6 +692,31 @@ def showConnections():
     showSelected()
 
 
+# glides the nodes to where they sat in a saved lesson, drift() keeps the balls and lines on them
+def slideNodes(saved):
+    global slideAnim
+    if slideAnim:
+        slideAnim.stop()
+    moves = {}
+    for name, data in saved.items():
+        if balls[name].isHidden():
+            moveBall(name, data)
+        else:
+            moves[name] = (basePos[name], graph.worldPos(data))
+
+    def step(t):
+        for name, (start, end) in moves.items():
+            basePos[name] = tuple(a + (b - a) * t for a, b in zip(start, end))
+
+    slideAnim = QVariantAnimation(view3d)
+    slideAnim.setDuration(animTime(350))
+    slideAnim.setEasingCurve(QEasingCurve.InOutCubic)
+    slideAnim.setStartValue(0.0)
+    slideAnim.setEndValue(1.0)
+    slideAnim.valueChanged.connect(step)
+    slideAnim.start()
+
+
 # Shows older node and connection data by indexing saved history from the updateNodes function
 def readHistory(sliderValue):
     saved = graph.readHistory(sliderValue)
@@ -698,8 +725,8 @@ def readHistory(sliderValue):
     # nothing is taught at lesson 0, so a picked node would point at something hidden
     if sliderValue == 0:
         selectNode(None)
+    slideNodes(saved["nodes"])
     for name, data in saved["nodes"].items():
-        moveBall(name, data)
         fadeNode(name, data["confidence"])
         if data["taught"] and name not in waiting:
             balls[name].show()
@@ -709,7 +736,7 @@ def readHistory(sliderValue):
         if pair in connectionQueue:
             continue
         if saved["nodes"][pair[0]]["taught"] and saved["nodes"][pair[1]]["taught"]:
-            drawLine(pair, strength, 1.0, saved["nodes"])
+            drawLine(pair, strength)
         elif pair in lines:
             lines[pair].hide()
     showSelected()
