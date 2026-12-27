@@ -15,6 +15,8 @@ import stats
 from shared import FONT_HEADING, FONT_LARGE, FONT_SMALL, MAIN_STYLESHEET, PANEL_WIDTH, SIDEBAR_WIDTH, SPACE_LARGE, SPACE_MEDIUM, SPACE_SMALL, WINDOW_SIZE, Worker
 
 
+LOG_HEIGHT = 200
+
 # plain explanation of each method for the card in the settings panel
 METHOD_CARDS = {
     "Plain": "Trains on each new lesson and nothing else, so it forgets the most.",
@@ -403,7 +405,7 @@ class MainWindow(QMainWindow):
         self.compareTab = compare.makeCompareTab()
         self.tabs.addTab(self.compareTab, "Compare")
         stats.onFactClick = self.jump_to_fact
-        layout.addWidget(self.tabs, 3)
+        layout.addWidget(self.tabs, 1)
 
 
 
@@ -420,8 +422,14 @@ class MainWindow(QMainWindow):
 
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setMinimumHeight(60)
-        layout.addWidget(self.log, 1)
+        layout.addWidget(self.log)
+        self.logSlide = QPropertyAnimation(self.log, b"maximumHeight")
+        self.logSlide.setDuration(250)
+        self.logSlide.setEasingCurve(QEasingCurve.InOutCubic)
+        self.logSlide.valueChanged.connect(self.log.setMinimumHeight)
+        self.logSlide.finished.connect(lambda: self.log.setVisible(not self.foldButton.isChecked()))
+        self.log.setMaximumHeight(0)
+        self.log.hide()
         self.foldButton.setChecked(True)
 
         return layout
@@ -599,10 +607,14 @@ class MainWindow(QMainWindow):
         self.helpWin.show()
         self.helpWin.raise_()
 
-    # hides the log so the graph gets its space back
+    # slides the log away so the graph gets its space back
     def fold_terminal(self, folded):
         self.foldButton.setText("Show" if folded else "Hide")
-        self.log.setVisible(not folded)
+        self.logSlide.stop()
+        self.logSlide.setStartValue(self.log.maximumHeight())
+        self.logSlide.setEndValue(0 if folded else LOG_HEIGHT)
+        self.log.show()
+        self.logSlide.start()
 
     # which model and method is loaded and how far along it is, taken from the loaded run and not from the settings boxes
     def show_run_status(self):
