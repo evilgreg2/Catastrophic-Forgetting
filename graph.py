@@ -266,6 +266,16 @@ class Graph3D(QWidget):
         self.autoFit = True
         self.placeCam()
 
+    # same spot frameWeb picks, but flown to instead of jumped to
+    def glideFit(self):
+        start = self.tx, self.ty, self.tz, self.dist, self.spin, self.tilt
+        self.frameWeb()
+        pos, dist = (self.tx, self.ty, self.tz), self.dist
+        self.tx, self.ty, self.tz, self.dist, self.spin, self.tilt = start
+        # the angles never wrap on their own, so head for the closest turn that looks the same
+        self.glideCam(pos, dist, (round(self.spin / 360) * 360, 30 + round((self.tilt - 30) / 360) * 360))
+        self.glide.finished.connect(lambda: setattr(self, "autoFit", True))
+
     def placeCam(self):
         s, t = math.radians(self.spin), math.radians(self.tilt)
         flat = math.cos(t) * self.dist
@@ -286,18 +296,26 @@ class Graph3D(QWidget):
         self.glideCam(worldPos(nodes[name]), dist)
 
     # glides the camera to look at a spot from this far away
-    def glideCam(self, pos, dist):
+    def glideCam(self, pos, dist, angles=None):
         self.autoFit = False
-        if self.glide:
-            self.glide.stop()
+        self.stopGlide()
         start = (self.tx, self.ty, self.tz, self.dist)
         end = (*pos, dist)
         # far jumps take longer so you can follow where the camera is going
         travel = math.dist(start[:3], pos) + abs(dist - self.dist)
         self.glide = QVariantAnimation(self, duration=int(min(glideBase + travel * glidePerUnit, glideMax)), startValue=0.0, endValue=1.0)
         self.glide.setEasingCurve(QEasingCurve.InOutCubic)
-        self.glide.valueChanged.connect(lambda t: self.glideTo(start, end, t))
+        turn = (self.spin, self.tilt)
+        def step(t):
+            if angles:
+                self.spin, self.tilt = [a + (b - a) * t for a, b in zip(turn, angles)]
+            self.glideTo(start, end, t)
+        self.glide.valueChanged.connect(step)
         self.glide.start()
+
+    def stopGlide(self):
+        if self.glide:
+            self.glide.stop()
 
     # one step of the glide, t goes from 0 to 1
     def glideTo(self, start, end, t):
@@ -333,6 +351,7 @@ class Graph3D(QWidget):
         self.lastTime = now
         if not self.keys:
             return
+        self.stopGlide()
         self.autoFit = False
         s, t = math.radians(self.spin), math.radians(self.tilt)
         fwd = (Qt.Key_W in self.keys) - (Qt.Key_S in self.keys)
@@ -355,6 +374,7 @@ class Graph3D(QWidget):
         self.keys.clear()
 
     def mousePressEvent(self, event):
+        self.stopGlide()
         self.last = event.position()
         self.pressAt = event.position()
         # spin around the node in the middle of the screen, the camera itself stays put
@@ -394,6 +414,7 @@ class Graph3D(QWidget):
         self.placeCam()
 
     def wheelEvent(self, event):
+        self.stopGlide()
         steps = event.angleDelta().y() / 120
         self.autoFit = False
         f = zoomStep ** steps

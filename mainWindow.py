@@ -305,7 +305,7 @@ class MainWindow(QMainWindow):
     # nothing to fit until the first lesson has put nodes on the graph
     def fit_web(self):
         if self.graphBuilt:
-            self.graphArea.frameWeb()
+            self.graphArea.glideFit()
 
     # shows the info of the picked node, or the story of the lesson when nothing is picked
     def show_info(self, text):
