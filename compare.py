@@ -7,7 +7,6 @@ from PySide6.QtGui import QBrush, QColor, QCursor, QPainter, QPen
 from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QLabel, QPushButton, QTableWidget, QTableWidgetItem, QToolTip, QVBoxLayout, QWidget
 
 import shared
-import stats
 
 modelDashes = [Qt.SolidLine, Qt.DashLine, Qt.DotLine]
 methodColors = {"Plain": "#c75d5d", "LoRA": "#d0a85d", "Replay": "#5daa78", "EWC": "#6a9fd0"}
@@ -58,22 +57,6 @@ def firstLessonCurve(run):
         scores = [conf for learned, conf in run[k].values() if learned == 1]
         points.append((k, sum(scores) / len(scores)))
     return points
-
-
-# how a run's lesson 1 facts look after a lesson as (still remembered, forgotten, average confidence, how many facts)
-def firstLessonScore(run, lesson):
-    kept = lost = 0
-    scores = []
-    for fact, (learned, now) in run[lesson].items():
-        if learned != 1:
-            continue
-        scores.append(now)
-        status = stats.factStatus(now, max(run[k][fact][1] for k in run if k <= lesson))
-        if status == "Learned":
-            kept += 1
-        elif status != "Weak":
-            lost += 1
-    return kept, lost, sum(scores) / len(scores), len(scores)
 
 
 # shows the lesson and confidence of the point under the mouse
@@ -131,8 +114,8 @@ def makeCompareTab():
     view.setFrameShape(QChartView.NoFrame)
 
     global table
-    table = QTableWidget(0, 6)
-    table.setHorizontalHeaderLabels(["Model", "Method", "After lesson", "Still remembered", "Forgotten", "Confidence"])
+    table = QTableWidget(0, 4)
+    table.setHorizontalHeaderLabels(["Model", "Method", "Lessons done", "Confidence in lesson 1 facts"])
     table.verticalHeader().hide()
     table.setEditTriggers(QTableWidget.NoEditTriggers)
     table.setSelectionMode(QTableWidget.NoSelection)
@@ -151,34 +134,19 @@ def makeCompareTab():
     return tab
 
 
-# every model gets its own block of rows, best method first, scored on the lesson 1 facts after the last lesson all its methods have reached
-# a method with fewer than 2 lessons can't show any forgetting yet, so it's greyed out under the rest
+# one row per run, showing how sure it still is of the lesson 1 facts
 def fillTable(allRuns):
     table.setRowCount(0)
     for model in shared.AI.all_models():
-        if model not in allRuns:
-            continue
-        runs = allRuns[model]
-        ready = {method: run for method, run in runs.items() if run and len(run) >= 2}
-        lesson = min((len(run) for run in ready.values()), default=0)
-        scores = {method: firstLessonScore(run, lesson) for method, run in ready.items()}
-        for place, method in enumerate(sorted(scores, key=lambda m: -scores[m][2])):
-            kept, lost, avg, total = scores[method]
-            addRow([model, method, str(lesson), f"{kept} of {total}", str(lost), f"{avg:.0f}%"],
-                   "#5daa78" if place == 0 and len(scores) > 1 else None)
         for method in shared.AI.METHODS:
-            if method not in scores:
-                addRow([model, method, "", "Run this method to compare" if method not in runs else "Run more lessons to compare"], "#777777")
-
-
-def addRow(values, color):
-    row = table.rowCount()
-    table.insertRow(row)
-    for col, value in enumerate(values):
-        item = QTableWidgetItem(value)
-        if color:
-            item.setForeground(QColor(color))
-        table.setItem(row, col, item)
+            run = allRuns.get(model, {}).get(method)
+            if not run:
+                continue
+            lesson, avg = firstLessonCurve(run)[-1]
+            row = table.rowCount()
+            table.insertRow(row)
+            for col, value in enumerate([model, method, str(lesson), f"{avg:.0f}%"]):
+                table.setItem(row, col, QTableWidgetItem(value))
 
 
 # redraws the chart and table from every saved run, colors are the methods and the line style is the model
