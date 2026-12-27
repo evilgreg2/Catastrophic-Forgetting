@@ -27,7 +27,7 @@ def resetCompare():
     showCompare()
 
 
-# the newest finished run for each learning method of each model, a run only counts once it has reached the last lesson
+# the newest run for each learning method of each model, it needs two lessons before there is anything to forget
 # each run is {lesson: {fact id: (lesson it was learned in, confidence in %)}}
 def loadRuns():
     path = shared.AI.RESULTS_FILE
@@ -35,20 +35,17 @@ def loadRuns():
         return {}
     cutoff = resetPath().read_text().strip() if resetPath().exists() else ""
     runs = {}
-    finished = set()
     with open(path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             if row["run_id"] <= cutoff:
                 continue
-            # files saved before the finished column existed count a run as finished once it reached the last lesson
-            if row.get("finished", int(row["lesson"]) >= shared.AI.N_LESSONS) in (True, "True"):
-                finished.add(row["run_id"])
             run = runs.setdefault((row["model"], row["method"], row["run_id"]), {})
             facts = run.setdefault(int(row["lesson"]), {})
             facts[int(row["fact_id"])] = (int(row["learned_in_lesson"]), float(row["confidence"]) * 100)
     newest = {}
     for (model, method, runId), lessons in sorted(runs.items(), key=lambda item: item[0][2]):
-        if runId not in finished:
+        # a few old runs are missing their first lesson, there is nothing to score in those
+        if 1 not in lessons or len(lessons) < 2:
             continue
         newest.setdefault(model, {})[method] = lessons
     return newest

@@ -442,7 +442,7 @@ class MainWindow(QMainWindow):
             dot.setStyleSheet(f"background-color: {color.name()}; border: 1px solid #3a3a3a; border-radius: 6px;")
             dot.setToolTip(f"{label} sure")
             row.addWidget(dot)
-        row.addWidget(heading("Sure"))
+        row.addWidget(heading("Remembered"))
         return box
 
     # run buttons and settings on top, then the node info and walkthrough

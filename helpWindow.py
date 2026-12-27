@@ -20,7 +20,7 @@ PAGES = [
 <li>Press <b>Teach lesson</b>. Lesson 1 teaches the AI ten new facts, and each fact shows up as a node in the web.</li>
 <li>Press <b>Teach next lesson</b>. Lesson 2 teaches ten more, and the AI may lose some of the first ten while it does.</li>
 <li>Press <b>Walk through what changed</b> to fly to each older fact that moved and see why.</li>
-<li>Open the <b>Stats</b> tab for the numbers, and <b>Compare</b> once you have finished all ten lessons with more than one method.</li>
+<li>Open the <b>Stats</b> tab for the numbers, and <b>Compare</b> once you have taught at least two lessons with more than one method.</li>
 </ol>
 <p>The settings already have sensible values, so you can skip them the first time.</p>
 """),
